@@ -1,0 +1,40 @@
+﻿@model AdminAccounts.Models.ProductConditionType
+
+@{
+    ViewData["Title"] = "ProductConditionType Details";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("e1c9023b-5f67-8b92-0c34-21039485cb32"))
+            {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+            }
+            </div>
+            <h4 class="page-title">Product Condition Type Details</h4>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-column gap-2">
+            <div class="text-start">
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Name):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Name)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Description):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Description)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedDate):</strong> <span class="ms-2">@(Model.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.CreatedBy)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedDate):</strong> <span class="ms-2">@(Model.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.ModifiedBy)</span></p>
+            </div>
+            @if (HttpContextAccessor.HttpContext.HasAccess("9a2b3c4d-7e89-0f14-2e56-43251607ed54"))
+            {
+                <form asp-action="Delete">
+                    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary">Edit</a>
+                </form>
+            }
+        </div>
+    </div>
+</div>

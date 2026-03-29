@@ -1,0 +1,403 @@
+@model IEnumerable<AdminAccounts.Models.PurchaseItem>
+
+@{
+    ViewData["Title"] = "Company Purchase Record Report";
+    var startDate = ViewBag.StartDate as DateTime?;
+    var endDate = ViewBag.EndDate as DateTime?;
+    var companyId = ViewBag.CompanyId as int?;
+    var productConditionId = ViewBag.ProductConditionId as int?;
+    var box = ViewBag.Box as string;
+    var certificate = ViewBag.Certificate as string;
+    var invoice = ViewBag.Invoice as string;
+    var tag = ViewBag.Tag as string;
+    var note = ViewBag.Note as string;
+    var isSold = ViewBag.IsSold as string;
+    var paymentStatus = ViewBag.PaymentStatus as string;
+    var companies = ViewBag.Companies as List<AdminAccounts.Models.CompanyMaster>;
+    var productConditionTypes = ViewBag.ProductConditionTypes as List<AdminAccounts.Models.ProductConditionType>;
+    var soldPriceMap = ViewBag.SoldPriceMap as Dictionary<int, decimal> ?? new Dictionary<int, decimal>();
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <h4 class="page-title">Company Purchase Record Report</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<!-- Filter Section -->
+<div class="card">
+    <div class="card-body">
+        <form method="get" asp-action="CompanyPurchase" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">Start Date</label>
+                <input type="date" class="form-control" name="startDate" value="@(startDate?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">End Date</label>
+                <input type="date" class="form-control" name="endDate" value="@(endDate?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Company</label>
+                <select class="form-select" name="companyId">
+                    <option value="">All Companies</option>
+                    @foreach (var company in companies)
+                    {
+                        <option value="@company.Id" selected="@(companyId == company.Id)">@company.CompanyName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Product Condition</label>
+                <select class="form-select" name="productConditionId">
+                    <option value="">All</option>
+                    @foreach (var condition in productConditionTypes)
+                    {
+                        <option value="@condition.Id" selected="@(productConditionId == condition.Id)">@condition.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    Generate Report
+                </button>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Box</label>
+                <select class="form-select" name="box">
+                    <option value="All" selected="@(string.IsNullOrEmpty(box) || box == "All")">All</option>
+                    <option value="Yes" selected="@(box == "Yes")">Yes</option>
+                    <option value="No" selected="@(box == "No")">No</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Certificate</label>
+                <select class="form-select" name="certificate">
+                    <option value="All" selected="@(string.IsNullOrEmpty(certificate) || certificate == "All")">All</option>
+                    <option value="Yes" selected="@(certificate == "Yes")">Yes</option>
+                    <option value="No" selected="@(certificate == "No")">No</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Invoice</label>
+                <select class="form-select" name="invoice">
+                    <option value="All" selected="@(string.IsNullOrEmpty(invoice) || invoice == "All")">All</option>
+                    <option value="Yes" selected="@(invoice == "Yes")">Yes</option>
+                    <option value="No" selected="@(invoice == "No")">No</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Tag</label>
+                <select class="form-select" name="tag">
+                    <option value="All" selected="@(string.IsNullOrEmpty(tag) || tag == "All")">All</option>
+                    <option value="Yes" selected="@(tag == "Yes")">Yes</option>
+                    <option value="No" selected="@(tag == "No")">No</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">IsSold</label>
+                <select class="form-select" name="isSold">
+                    <option value="All" selected="@(string.IsNullOrEmpty(isSold) || isSold == "All")">All</option>
+                    <option value="Sold" selected="@(isSold == "Sold")">Sold</option>
+                    <option value="Available" selected="@(isSold == "Available")">Available</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Payment Status</label>
+                <select class="form-select" name="paymentStatus">
+                    <option value="All" selected="@(string.IsNullOrEmpty(paymentStatus) || paymentStatus == "All")">All</option>
+                    <option value="Paid" selected="@(paymentStatus == "Paid")">Paid</option>
+                    <option value="Unpaid" selected="@(paymentStatus == "Unpaid")">Unpaid</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Note</label>
+                <input type="text" class="form-control" name="note" value="@note" placeholder="Search notes..." />
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Report Section -->
+<div class="card">
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="row mb-3">
+                <div class="col-12">
+                    <h5 class="text-muted">Purchase Summary</h5>
+                    <p class="text-muted mb-0">Total Purchases: <strong>@Model.Count()</strong></p>
+                    <p class="text-muted mb-0">Total Companies: <strong>@Model.Select(p => p.CompanyId).Distinct().Count()</strong></p>
+                    <p class="text-muted mb-0">Total Purchase Value: <strong>@Model.Sum(p => p.Price).ToString("N2")</strong></p>
+                    <p class="text-muted mb-0">Sold Items: <strong>@Model.Count(p => p.IsSold)</strong></p>
+                    <p class="text-muted mb-0">Available Items: <strong>@Model.Count(p => !p.IsSold)</strong></p>
+                </div>
+            </div>
+
+            <div class="mb-3 d-flex justify-content-end gap-2">
+                <a href="@Url.Action("ExportCompanyPurchaseToExcel", new { startDate = startDate, endDate = endDate, companyId = companyId, productConditionId = productConditionId, box = box, certificate = certificate, invoice = invoice, tag = tag, note = note, isSold = isSold, paymentStatus = paymentStatus })" class="btn btn-success">
+                    <i class="mdi mdi-file-excel me-1"></i>Export to Excel
+                </a>
+                <a href="@Url.Action("ExportCompanyPurchaseToPdf", new { startDate = startDate, endDate = endDate, companyId = companyId, productConditionId = productConditionId, box = box, certificate = certificate, invoice = invoice, tag = tag, note = note, isSold = isSold, paymentStatus = paymentStatus })" class="btn btn-danger">
+                    <i class="mdi mdi-file-pdf me-1"></i>Export to PDF
+                </a>
+            </div>
+
+            <div class="table-container">
+                <table class="table_custom_design1 table-sticky-header" id="companyPurchaseTable">
+                    <thead>
+                        <tr>
+                            <th>Sr No.</th>
+                            @if (Context.Session.GetString("Role") == "admin")
+                            {
+                                <th>Department</th>
+                            }
+                            <th>Date</th>
+                            <th>Purchase SR No</th>
+                            <th>Company</th>
+                            <th>Model No</th>
+                            <th>Serial No</th>
+                            <th>Reference No</th>
+                            <th>Condition</th>
+                            <th>Mfg Date</th>
+                            <th>Box</th>
+                            <th>Certificate</th>
+                            <th>Invoice</th>
+                            <th>Tag</th>
+                            <th>Party</th>
+                            <th>Price Type</th>
+                            <th>Price</th>
+                            <th>IsSold</th>
+                            <th>Sold Price</th>
+                            <th>Profit/Loss</th>
+                            <th>Payment Status</th>
+                            <th>Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int srNo = 1;
+                            var groupedByCompany = Model.GroupBy(p => p.Company?.CompanyName ?? "Unknown").OrderBy(g => g.Key);
+                        }
+                        @foreach (var companyGroup in groupedByCompany)
+                        {
+                            var groupSoldPrice = companyGroup.Where(p => p.IsSold && soldPriceMap.ContainsKey(p.Id)).Sum(p => soldPriceMap[p.Id]);
+                            var groupProfitLoss = companyGroup.Where(p => p.IsSold && soldPriceMap.ContainsKey(p.Id)).Sum(p => soldPriceMap[p.Id] - p.Price);
+
+                            if (Context.Session.GetString("Role") == "admin")
+                            {
+                                <tr style="background-color:#e9e9e9;">
+                                    <td colspan="16"><strong>@companyGroup.Key</strong></td>
+                                    <td class="text-end"><strong>@companyGroup.Sum(p => p.Price).ToString("N2")</strong></td>
+                                    <td></td>
+                                    <td class="text-end"><strong>@groupSoldPrice.ToString("N2")</strong></td>
+                                    <td class="text-end"><strong class="@(groupProfitLoss >= 0 ? "text-success" : "text-danger")">@groupProfitLoss.ToString("N2")</strong></td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr style="background-color:#e9e9e9;">
+                                    <td colspan="15"><strong>@companyGroup.Key</strong></td>
+                                    <td class="text-end"><strong>@companyGroup.Sum(p => p.Price).ToString("N2")</strong></td>
+                                    <td></td>
+                                    <td class="text-end"><strong>@groupSoldPrice.ToString("N2")</strong></td>
+                                    <td class="text-end"><strong class="@(groupProfitLoss >= 0 ? "text-success" : "text-danger")">@groupProfitLoss.ToString("N2")</strong></td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            }
+                            @foreach (var item in companyGroup.OrderByDescending(p => p.Purchase.Date))
+                            {
+                                <tr>
+                                    <td>@srNo</td>
+                                    @if (Context.Session.GetString("Role") == "admin")
+                                    {
+                                        <td>@item.Purchase.Department.DepartmentName</td>
+                                    }
+                                    <td>@item.Purchase.Date.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.Purchase.SrNo</td>
+                                    <td>@(item.Company?.CompanyName ?? "-")</td>
+                                    <td>@(item.ModelNo ?? "-")</td>
+                                    <td>@(item.SerialNo ?? "-")</td>
+                                    <td>@(item.ReferenceNo ?? "-")</td>
+                                    <td>@(item.ProductConditionType?.Name ?? "-")</td>
+                                    <td>
+                                        @{
+                                            var mfgDate = item.ManufacturingDate;
+                                            var formattedMfgDate = "-";
+                                            if (!string.IsNullOrWhiteSpace(mfgDate))
+                                            {
+                                                if (DateTime.TryParse(mfgDate, out DateTime parsedMfgDate))
+                                                {
+                                                    formattedMfgDate = parsedMfgDate.ToString("MMM/yyyy");
+                                                }
+                                                else
+                                                {
+                                                    formattedMfgDate = mfgDate;
+                                                }
+                                            }
+                                        }
+                                        @formattedMfgDate
+                                    </td>
+                                    <td>
+                                        @if (item.Box)
+                                        {
+                                            <span class="badge bg-success">Yes</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">No</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Certificate)
+                                        {
+                                            <span class="badge bg-success">Yes</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">No</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Invoice)
+                                        {
+                                            <span class="badge bg-success">Yes</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">No</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.Tag)
+                                        {
+                                            <span class="badge bg-success">Yes</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">No</span>
+                                        }
+                                    </td>
+                                    <td>@item.Purchase.Party?.PartyName</td>
+                                    <td>@(item.Purchase.PriceType?.PriceType ?? "-")</td>
+                                    <td class="text-end">@item.Price.ToString("N2")</td>
+                                    <td>
+                                        @if (item.IsSold)
+                                        {
+                                            <span class="badge bg-danger">Sold</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Available</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        @if (item.IsSold && soldPriceMap.ContainsKey(item.Id))
+                                        {
+                                            @soldPriceMap[item.Id].ToString("N2")
+                                        }
+                                        else
+                                        {
+                                            <text>-</text>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        @if (item.IsSold && soldPriceMap.ContainsKey(item.Id))
+                                        {
+                                            var profitLoss = soldPriceMap[item.Id] - item.Price;
+                                            <span class="@(profitLoss >= 0 ? "text-success" : "text-danger")">@profitLoss.ToString("N2")</span>
+                                        }
+                                        else
+                                        {
+                                            <text>-</text>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.PaymentStatus == "Paid")
+                                        {
+                                            <span class="badge bg-success">@item.PaymentStatus</span>
+                                        }
+                                        else if (item.PaymentStatus == "Pending")
+                                        {
+                                            <span class="badge bg-warning">@item.PaymentStatus</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@(item.PaymentStatus ?? "N/A")</span>
+                                        }
+                                    </td>
+                                    <td>@(item.Purchase.Notes ?? "-")</td>
+                                </tr>
+                                srNo++;
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        @{
+                            var grandSoldPrice = Model.Where(p => p.IsSold && soldPriceMap.ContainsKey(p.Id)).Sum(p => soldPriceMap[p.Id]);
+                            var grandProfitLoss = Model.Where(p => p.IsSold && soldPriceMap.ContainsKey(p.Id)).Sum(p => soldPriceMap[p.Id] - p.Price);
+                        }
+                        @if (Context.Session.GetString("Role") == "admin")
+                        {
+                            <tr style="background-color:#e9e9e9;">
+                                <th colspan="16" class="text-end">Grand Total:</th>
+                                <th class="text-end">@Model.Sum(p => p.Price).ToString("N2")</th>
+                                <th></th>
+                                <th class="text-end">@grandSoldPrice.ToString("N2")</th>
+                                <th class="text-end @(grandProfitLoss >= 0 ? "text-success" : "text-danger")">@grandProfitLoss.ToString("N2")</th>
+                                <th colspan="2"></th>
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr style="background-color:#e9e9e9;">
+                                <th colspan="15" class="text-end">Grand Total:</th>
+                                <th class="text-end">@Model.Sum(p => p.Price).ToString("N2")</th>
+                                <th></th>
+                                <th class="text-end">@grandSoldPrice.ToString("N2")</th>
+                                <th class="text-end @(grandProfitLoss >= 0 ? "text-success" : "text-danger")">@grandProfitLoss.ToString("N2")</th>
+                                <th colspan="2"></th>
+                            </tr>
+                        }
+                    </tfoot>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i data-feather="info" class="icon-xs me-1"></i>
+                No purchase records found for the selected filters.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#companyPurchaseTable').DataTable({
+                "pageLength": 25,
+                "order": [[1, "desc"]], // Sort by date descending
+                "dom": 'Bfrtip'
+            });
+        });
+    </script>
+}
+
+<style>
+    @@media print {
+        .page-title-right,
+        .btn,
+        .sidebar,
+        .navbar,
+        .footer,
+        .card:first-child {
+            display: none !important;
+        }
+    }
+</style>

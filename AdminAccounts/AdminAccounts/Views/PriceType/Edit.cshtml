@@ -1,0 +1,48 @@
+﻿@model AdminAccounts.Models.PriceTypeMaster
+
+@{
+    ViewData["Title"] = "PriceType Edit";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-765849301a87"))
+            {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+            }
+            </div>
+            <h4 class="page-title">Edit Price Type</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="d-flex justify-content-center">
+    <div class="card" style="max-width: 400px; width: 100%;">
+        <div class="card-body">
+            <form asp-action="Edit" class="d-flex flex-column gap-2">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label asp-for="PriceType" class="control-label required_star mb-1"></label>
+                    <input asp-for="PriceType" class="form-control" />
+                    <span asp-validation-for="PriceType" class="text-danger"></span>
+                </div>
+                <input type="hidden" asp-for="Id" />
+                @if (HttpContextAccessor.HttpContext.HasAccess("1c2d3e4f-5a6b-7c8d-9e0f-987061523c09"))
+                {
+                <div>
+                    <input type="submit" value="Save" class="btn btn-primary" />
+                </div>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

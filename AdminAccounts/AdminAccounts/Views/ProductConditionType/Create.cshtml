@@ -1,0 +1,51 @@
+﻿@model AdminAccounts.Models.ProductConditionType
+
+@{
+    ViewData["Title"] = "ProductConditionType Create";
+}
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("e1c9023b-5f67-8b92-0c34-21039485cb32"))
+            {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+            }
+            </div>
+            <h4 class="page-title">Create Product Condition Type</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="d-flex justify-content-center">
+    <div class="card" style="max-width: 400px; width: 100%;">
+        <div class="card-body">
+            <form asp-action="Create" class="d-flex flex-column gap-2">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label asp-for="Name" class="control-label required_star mb-1"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Description" class="control-label mb-1"></label>
+                    <textarea asp-for="Description" rows="2" cols="20" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                @if (HttpContextAccessor.HttpContext.HasAccess("1f789ab2-6c78-9d03-1d45-32140596dc43")){
+                <div>
+                    <input type="submit" value="Create" class="btn btn-primary" />
+                </div>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

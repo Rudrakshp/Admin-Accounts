@@ -1,0 +1,68 @@
+﻿@model AdminAccounts.Models.Expense
+
+@{
+    ViewData["Title"] = "Expense Create";
+}
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-210394859132"))
+            {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+            }
+            </div>
+            <h4 class="page-title">Create Expense</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="row g-2">
+                    <div class="col-3 form-group">
+                        <label asp-for="ExpenseName" class="control-label required_star mb-1"></label>
+                        <input asp-for="ExpenseName" class="form-control" />
+                        <span asp-validation-for="ExpenseName" class="text-danger"></span>
+                    </div>
+                    <div class="col-3 form-group">
+                        <label asp-for="Date" class="control-label required_star mb-1"></label>
+                        <input asp-for="Date" class="form-control" />
+                        <span asp-validation-for="Date" class="text-danger"></span>
+                    </div>
+                    <div class="col-3 form-group">
+                        <label asp-for="AccountId" class="control-label mb-1"></label>
+                        <select asp-for="AccountId" class="form-control" asp-items="ViewBag.AccountId"><option value="">-- Select --</option></select>
+                    <span asp-validation-for="AccountId" class="text-danger"></span>
+                    </div>
+                    <div class="col-3 form-group">
+                        <label asp-for="Amount" class="control-label required_star mb-1"></label>
+                        <input asp-for="Amount" class="form-control" />
+                        <span asp-validation-for="Amount" class="text-danger"></span>
+                    </div>
+                    <div class="col-12 form-group">
+                        <label asp-for="Notes" class="control-label mb-1"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" cols="5"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                    @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-210394859132"))
+                    {
+                    <div class="col-12 form-group">
+                        <input type="submit" value="Create" class="btn btn-primary" />
+                    </div>
+                    }
+                </div>
+
+        </form> 
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

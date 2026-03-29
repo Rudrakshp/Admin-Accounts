@@ -1,0 +1,151 @@
+﻿@model IEnumerable<AdminAccounts.Models.AccountMaster>
+
+@{
+    ViewData["Title"] = "Account";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                @if (HttpContextAccessor.HttpContext.HasAccess("5c6d7e8f-9a0b-1c2d-3e4f-87695041c598"))
+                {
+                <a asp-action="Create" class="btn btn-primary">Create New</a>
+                }
+            </div>
+            <h4 class="page-title">Account List</h4>
+            <a asp-controller="Report" asp-action="ExportAccountToExcel" class="btn btn-success" style="margin-left:10px;">Export to Excel</a>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-container">
+            <table class="table_custom_design1 table-sticky-header">
+                <thead>
+                    <tr>
+                        <th>Srno.</th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.AccountName)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Description)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.PriceType.PriceType)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.OpeningBalance)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.CurrentBalance)
+                        </th>
+                 @*       <th>
+                            @Html.DisplayNameFor(model => model.CreatedDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.CreatedBy)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ModifiedDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ModifiedBy)
+                        </th> *@
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int Index = 0;
+                        var groupedByPriceType = Model.GroupBy(a => a.PriceType?.PriceType ?? "-").OrderBy(g => g.Key);
+                    }
+                    @foreach (var priceTypeGroup in groupedByPriceType)
+                    {
+                        // Calculate subtotals for this Price Type group
+                        var groupOpeningBalance = priceTypeGroup.Sum(a => a.OpeningBalance);
+                        var groupCurrentBalance = priceTypeGroup.Sum(a => a.CurrentBalance ?? 0);
+                        
+                        @foreach (var item in priceTypeGroup)
+                        {
+                            <tr>
+                                <td>@(++Index)</td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.AccountName)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Description)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.PriceType.PriceType)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.OpeningBalance)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.CurrentBalance)
+                                </td>
+                                @* <td>
+                                    @(item.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.CreatedBy)
+                                </td>
+                                <td>
+                                    @(item.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.ModifiedBy)
+                                </td> *@
+                                <td>
+                                    <div class="d-flex align-content-center justify-content-start gap-1">
+                                        @if (HttpContextAccessor.HttpContext.HasAccess("1c2d3e4f-5a6b-7c8d-9e0f-98706152d609"))
+                                        {
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #47BAC1;">
+                                            <i data-feather="edit-2"></i>
+                                        </a>
+                                        }
+                                        @if (HttpContextAccessor.HttpContext.HasAccess("3c4d5e6f-7a8b-9c0d-1e2f-10928374f821"))
+                                        {
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #47BAC1;">
+                                            <i data-feather="eye"></i>
+                                        </a>
+                                        }
+                                        @if (HttpContextAccessor.HttpContext.HasAccess("7c8d9e0f-1a2b-3c4d-5e6f-09817263e710"))
+                                        {
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #ff5757;">
+                                            <i data-feather="trash-2"></i>
+                                        </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        <!-- Subtotal row for this Price Type -->
+                        <tr style="font-weight: bold; background-color: #f8f9fa;">
+                            <td colspan="3"></td>
+                            <td style="text-align: left;">Sub Total (@priceTypeGroup.Key)</td>
+                            <td style="text-align: left;">@groupOpeningBalance.ToString("N2")</td>
+                            <td style="text-align: left;">@groupCurrentBalance.ToString("N2")</td>
+                            <td></td>
+                        </tr>
+                    }
+                    @{
+                        // Grand totals
+                        var grandOpeningBalance = Model.Sum(a => a.OpeningBalance);
+                        var grandCurrentBalance = Model.Sum(a => a.CurrentBalance ?? 0);
+                    }
+                    <tr style="font-weight: bold; background-color: #e9ecef;">
+                        <td colspan="3"></td>
+                        <td style="text-align: left;">Grand Total</td>
+                        <td style="text-align: left;">@grandOpeningBalance.ToString("N2")</td>
+                        <td style="text-align: left;">@grandCurrentBalance.ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

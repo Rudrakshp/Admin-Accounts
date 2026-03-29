@@ -1,0 +1,206 @@
+﻿@model AdminAccounts.Models.Payment
+
+@{
+    ViewData["Title"] = "Payment Delete";
+}
+
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @{
+                var TypeKeyMapIndex = new Dictionary<string, string>
+                {
+                    ["In"] = "9c0d1e2f-3a4b-5c6d-7e8f-76584930a287",
+                    ["Out"] = "9c0d1e2f-3a4b-5c6d-7e8f-21039485f732"
+                };
+
+                string menuKeyIndex;
+                    var TypeIndex = Model.Type?.ToString();
+            }
+
+            @if (TypeKeyMapIndex.TryGetValue(TypeIndex, out menuKeyIndex))
+            {
+                if (HttpContextAccessor.HttpContext.HasAccess(menuKeyIndex))
+                {
+                <a asp-action="Index" class="btn btn-primary" asp-route-PaymentType="@Model.Type">Back to List</a>
+                }
+            }
+            </div>
+            <h4 class="page-title">Delete Payment</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-column gap-2">
+            <div class="text-start">
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Date):</strong> <span class="ms-2">@(Model.Date.ToString("dd/MM/yyyy"))</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Party):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Party.PartyName)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Type):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Type)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Account):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Account.AccountName)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Amount):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Amount)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ExchangeRate):</strong> <span class="ms-2">@Html.DisplayFor(model => model.ExchangeRate)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.FinalAmount):</strong> <span class="ms-2">@Html.DisplayFor(model => model.FinalAmount)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Notes):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Notes)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedDate):</strong> <span class="ms-2">@(Model.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.CreatedBy)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedDate):</strong> <span class="ms-2">@(Model.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.ModifiedBy)</span></p>
+            </div>
+            @{
+            var TypeKeyMapDelete = new Dictionary<string, string>
+            {
+                ["In"] = "7c8d9e0f-1a2b-3c4d-5e6f-09817263d510",
+                ["Out"] = "7c8d9e0f-1a2b-3c4d-5e6f-543627182a65"
+            };
+
+                string menuKeyDelete;
+                var TypeDelete = Model.Type?.ToString();
+            }
+            @if (TypeKeyMapDelete.TryGetValue(TypeDelete, out menuKeyDelete))
+            {
+                if (HttpContextAccessor.HttpContext.HasAccess(menuKeyDelete))
+                {
+                <form asp-action="Delete">
+                    <h4>Are you sure you want to delete this?</h4>
+                    <input type="hidden" asp-for="Id" />
+                    <input type="submit" value="Delete" class="btn btn-danger" />
+                </form>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Payment Allocations Section -->
+@if (Model.Allocations != null && Model.Allocations.Any())
+{
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Payment Allocations</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Invoice Type</th>
+                        <th>Invoice Number</th>
+                        <th>Invoice Amount</th>
+                        <th>Allocated Amount</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        decimal totalAllocated = 0;
+                    }
+                    @foreach (var allocation in Model.Allocations.OrderBy(a => a.AllocationOrder))
+                    {
+                        totalAllocated += allocation.AllocatedAmount;
+                        <tr>
+                            <td>@allocation.AllocationOrder</td>
+                            <td>
+                                @if (allocation.SaleId != null)
+                                {
+                                    <span class="badge bg-success">Sale</span>
+                                }
+                                else if (allocation.PurchaseId != null)
+                                {
+                                    <span class="badge bg-warning">Purchase</span>
+                                }
+                            </td>
+                            <td>
+                                @if (allocation.Sale != null)
+                                {
+                                    <a asp-controller="Sale" asp-action="Details" asp-route-id="@allocation.SaleId">
+                                        @allocation.Sale.SrNo
+                                    </a>
+                                }
+                                else if (allocation.Purchase != null)
+                                {
+                                    <a asp-controller="Purchase" asp-action="Details" asp-route-id="@allocation.PurchaseId">
+                                        @allocation.Purchase.SrNo
+                                    </a>
+                                }
+                            </td>
+                            <td>
+                                @if (allocation.Sale != null)
+                                {
+                                    @allocation.Sale.FinalAmount.ToString("N2")
+                                }
+                                else if (allocation.Purchase != null)
+                                {
+                                    @allocation.Purchase.FinalAmount.ToString("N2")
+                                }
+                            </td>
+                            <td class="fw-bold">@allocation.AllocatedAmount.ToString("N2")</td>
+                            <td>
+                                @if (allocation.Sale != null)
+                                {
+                                    if (allocation.Sale.PaymentStatus == "Paid")
+                                    {
+                                        <span class="badge bg-success">@allocation.Sale.PaymentStatus</span>
+                                    }
+                                    else if (allocation.Sale.PaymentStatus == "Partial")
+                                    {
+                                        <span class="badge bg-warning">@allocation.Sale.PaymentStatus</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@allocation.Sale.PaymentStatus</span>
+                                    }
+                                }
+                                else if (allocation.Purchase != null)
+                                {
+                                    if (allocation.Purchase.PaymentStatus == "Paid")
+                                    {
+                                        <span class="badge bg-success">@allocation.Purchase.PaymentStatus</span>
+                                    }
+                                    else if (allocation.Purchase.PaymentStatus == "Partial")
+                                    {
+                                        <span class="badge bg-warning">@allocation.Purchase.PaymentStatus</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@allocation.Purchase.PaymentStatus</span>
+                                    }
+                                }
+                            </td>
+                            <td>@allocation.Notes</td>
+                        </tr>
+                    }
+                    <tr class="table-active">
+                        <td colspan="4" class="text-end"><strong>Total Allocated:</strong></td>
+                        <td class="fw-bold">@totalAllocated.ToString("N2")</td>
+                        <td colspan="2"></td>
+                    </tr>
+                    @if (totalAllocated < Model.FinalAmount)
+                    {
+                        <tr class="table-info">
+                            <td colspan="4" class="text-end"><strong>Unallocated (Advance):</strong></td>
+                            <td class="fw-bold">@((Model.FinalAmount - totalAllocated).ToString("N2"))</td>
+                            <td colspan="2"><small>Remaining as advance payment</small></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="alert alert-info mb-0">
+                <i class="mdi mdi-information-outline me-2"></i>
+                No allocations found. This payment has not been allocated to any invoices yet.
+            </div>
+        </div>
+    </div>
+}

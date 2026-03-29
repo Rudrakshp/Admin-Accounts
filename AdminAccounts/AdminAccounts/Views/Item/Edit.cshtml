@@ -1,0 +1,53 @@
+﻿@model AdminAccounts.Models.ItemMaster
+
+@{
+    ViewData["Title"] = "Item Edit";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("d44e782d-1149-43a9-a78d-69e1c1df7c40"))
+            {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+            }
+            </div>
+            <h4 class="page-title">Edit Item</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="d-flex justify-content-center">
+    <div class="card" style="max-width: 400px; width: 100%;">
+        <div class="card-body">
+            <form asp-action="Edit" class="d-flex flex-column gap-2">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label asp-for="ItemName" class="control-label mb-1 required_star"></label>
+                    <input asp-for="ItemName" class="form-control" />
+                    <span asp-validation-for="ItemName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Description" class="control-label mb-1"></label>
+                    <textarea asp-for="Description" rows="2" cols="20" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <input type="hidden" asp-for="Id" />
+                @if (HttpContextAccessor.HttpContext.HasAccess("5b8a1c92-3a21-4d10-9c12-3210984120aa"))
+                {
+                <div>
+                    <input type="submit" value="Save" class="btn btn-primary" />
+                </div>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

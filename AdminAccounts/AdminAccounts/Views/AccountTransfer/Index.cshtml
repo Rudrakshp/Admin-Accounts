@@ -1,0 +1,148 @@
+﻿@model IEnumerable<AdminAccounts.Models.AccountTransfer>
+
+@{
+    ViewData["Title"] = "Account Transfer";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("5c6d7e8f-9a0b-1c2d-3e4f-87695041f798"))
+            {
+                <a asp-action="Create" class="btn btn-primary">Create New</a>
+            }
+            </div>
+            <h4 class="page-title">Account Transfer List</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-container">
+            <table class="table_custom_design1 table-sticky-header">
+                <thead>
+                    <tr>
+                        <th>Srno.</th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.FromAccount)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ToAccount)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Amount)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ExchangeRate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.FinalAmount)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Date)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Notes)
+                        </th>
+                        @* <th>
+                            @Html.DisplayNameFor(model => model.CreatedDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.CreatedBy)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ModifiedDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ModifiedBy)
+                        </th> *@
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int Index = 0;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@(++Index)</td>
+                            <td>
+                                @if (@item.FromAccount.Department.Id == 1 || Context.Session.GetString("Role") == "admin")
+                                {
+                                    <text>@item.FromAccount.Department.DepartmentName - @item.FromAccount.AccountName</text>
+                                }
+                                else
+                                {
+                                    @Html.DisplayFor(modelItem => item.FromAccount.AccountName)
+                                }
+                            </td>
+                            <td>
+                                @if (@item.ToAccount.Department.Id == 1 || Context.Session.GetString("Role") == "admin")
+                                {
+                                    <text>@item.ToAccount.Department.DepartmentName - @item.ToAccount.AccountName</text>
+                                }
+                                else
+                                {
+                                    @Html.DisplayFor(modelItem => item.ToAccount.AccountName)
+                                }
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Amount)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.ExchangeRate)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.FinalAmount)
+                            </td>
+                            <td>
+                                @(item.Date.ToString("dd/MM/yyyy") ?? "")
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Notes)
+                            </td>
+                            @* <td>
+                                @(item.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.CreatedBy)
+                            </td>
+                            <td>
+                                @(item.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.ModifiedBy)
+                            </td> *@
+                            <td>
+                                <div class="d-flex align-content-center justify-content-start gap-1">
+                                @if (HttpContextAccessor.HttpContext.HasAccess("1c2d3e4f-5a6b-7c8d-9e0f-987061520809"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #47BAC1;">
+                                        <i data-feather="edit-2"></i>
+                                    </a>
+                                }
+                                @if (HttpContextAccessor.HttpContext.HasAccess("3c4d5e6f-7a8b-9c0d-1e2f-65473829d576"))
+                                {
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #47BAC1;">
+                                        <i data-feather="eye"></i>
+                                    </a>
+                                }
+                                @if (HttpContextAccessor.HttpContext.HasAccess("7c8d9e0f-1a2b-3c4d-5e6f-098172631910"))
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #ff5757;">
+                                        <i data-feather="trash-2"></i>
+                                    </a>
+                                }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

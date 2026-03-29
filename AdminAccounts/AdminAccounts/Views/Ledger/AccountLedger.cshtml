@@ -1,0 +1,192 @@
+﻿@model AdminAccounts.Controllers.AccountLedgerViewModel
+
+@{
+    ViewData["Title"] = "Account Ledger";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <h4 class="page-title">Account Ledger Report</h4>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" asp-action="AccountLedger">
+            <div class="row g-2 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label required_star">Account</label>
+                    <select name="accountId" class="form-control" required>
+                        <option value="">-- Select Account --</option>
+                        @foreach (var item in (SelectList)ViewData["AccountId"])
+                        {
+                            <option value="@item.Value" selected="@(item.Value == ViewBag.SelectedAccountId?.ToString())">@item.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required_star">From Date</label>
+                    <input type="date" id="fromDate" name="fromDate" class="form-control" value="@ViewBag.FromDate?.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required_star">To Date</label>
+                    <input type="date" id="toDate" name="toDate" class="form-control" value="@ViewBag.ToDate?.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Generate Report</button>
+                </div>
+            </div>
+        </form>
+
+        @if (Model != null)
+        {
+            <div class="mb-3 d-flex justify-content-end gap-2">
+                <a href="@Url.Action("ExportAccountLedgerToExcel", new { accountId = ViewBag.SelectedAccountId, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate })"
+                   class="btn btn-success">
+                    <i class="mdi mdi-file-excel me-1"></i>Export to Excel
+                </a>
+                <a href="@Url.Action("ExportAccountLedgerToPdf", new { accountId = ViewBag.SelectedAccountId, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate })"
+                   class="btn btn-danger">
+                    <i class="mdi mdi-file-pdf me-1"></i>Export to PDF
+                </a>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Account:</strong> @Model.AccountName (@Model.PriceType) <br />
+                <strong>Period:</strong> @Model.FromDate.ToString("dd/MM/yyyy") to @Model.ToDate.ToString("dd/MM/yyyy")
+            </div>
+
+            <div class="row">
+                <!-- Debit Section -->
+                <div class="col-md-6">
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">DEBIT</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Title</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-info">
+                                        <td>@Model.FromDate.ToString("dd/MM/yyyy")</td>
+                                        <td><strong>Opening Balance</strong></td>
+                                        <td class="text-end"><strong>@Model.OpeningBalance.ToString("N2")</strong></td>
+                                    </tr>
+                                    @foreach (var entry in Model.DebitEntries)
+                                    {
+                                        <tr>
+                                            <td>@entry.Date.ToString("dd/MM/yyyy")</td>
+                                            <td>@entry.Title</td>
+                                            <td class="text-end">@entry.Amount.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-secondary">
+                                    <tr>
+                                        <td colspan="2"><strong>Total Debit</strong></td>
+                                        <td class="text-end"><strong>@Model.TotalDebit.ToString("N2")</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Credit Section -->
+                <div class="col-md-6">
+                    <div class="card border-danger">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="mb-0">CREDIT</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Title</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.CreditEntries.Any())
+                                    {
+                                        @foreach (var entry in Model.CreditEntries)
+                                        {
+                                            <tr>
+                                                <td>@entry.Date.ToString("dd/MM/yyyy")</td>
+                                                <td>@entry.Title</td>
+                                                <td class="text-end">@entry.Amount.ToString("N2")</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">No credit transactions</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-secondary">
+                                    <tr>
+                                        <td colspan="2"><strong>Total Credit</strong></td>
+                                        <td class="text-end"><strong>@Model.TotalCredit.ToString("N2")</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="card @(Model.ClosingBalance >= 0 ? "border-success" : "border-warning")">
+                        <div class="card-body text-center">
+                            <h4 class="mb-0">
+                                <strong>Closing Balance:</strong>
+                                <span class="@(Model.ClosingBalance >= 0 ? "text-success" : "text-warning")">
+                                    @Model.ClosingBalance.ToString("N2")
+                                </span>
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    // Set default date to today if not already set
+    document.addEventListener('DOMContentLoaded', function() {
+        var fromDateInput = document.getElementById('fromDate');
+        var toDateInput = document.getElementById('toDate');
+        
+        if (!fromDateInput.value) {
+            var today = new Date();
+            var formattedDate = today.toISOString().split('T')[0];
+            fromDateInput.value = formattedDate;
+        }
+        
+        if (!toDateInput.value) {
+            var today = new Date();
+            var formattedDate = today.toISOString().split('T')[0];
+            toDateInput.value = formattedDate;
+        }
+    });
+</script>
+
+<style>
+    .required_star::after {
+        content: " *";
+        color: red;
+    }
+</style>

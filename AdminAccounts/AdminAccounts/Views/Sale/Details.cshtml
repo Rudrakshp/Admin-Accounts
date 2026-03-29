@@ -1,0 +1,210 @@
+﻿@model AdminAccounts.Models.Sale
+
+@{
+    var type = ViewBag.Type as string ?? "Watch";
+    ViewData["Title"] = $"{type} Sale Details";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                @{
+                    var TypeKeyMapIndex = new Dictionary<string, string>
+                    {
+                        ["Watch"] = "9c0d1e2f-3a4b-5c6d-7e8f-76584930f887",
+                        ["Item"] = "9c0d1e2f-3a4b-5c6d-7e8f-210394854d32"
+                    };
+
+                    string menuKeyIndex;
+                    var TypeIndex = ViewBag.Type?.ToString();
+                }
+
+                @if (TypeKeyMapIndex.TryGetValue(TypeIndex, out menuKeyIndex))
+                {
+                    if (HttpContextAccessor.HttpContext.HasAccess(menuKeyIndex))
+                    {
+                        <a asp-action="Index" asp-route-type="@type" class="btn btn-primary">Back to List</a>
+                    }
+                }
+            </div>
+            <h4 class="page-title">@type Sale Details</h4>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-column gap-2">
+            <div class="text-start">
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Date):</strong> <span class="ms-2">@(Model.Date.ToString("dd/MM/yyyy"))</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.SrNo):</strong> <span class="ms-2">@Html.DisplayFor(model => model.SrNo)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Party):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Party.PartyName)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.PaymentType):</strong> <span class="ms-2">@Html.DisplayFor(model => model.PaymentType)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.DueDays):</strong> <span class="ms-2">@(Model.DueDays?.ToString("dd/MM/yyyy") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.DueDate):</strong> <span class="ms-2">@(Model.DueDate?.ToString("dd/MM/yyyy") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Account):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Account.AccountName)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Notes):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Notes)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.PriceType.PriceType):</strong> <span class="ms-2">@Html.DisplayFor(model => model.PriceType.PriceType)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ExchangeRate):</strong> <span class="ms-2">@Html.DisplayFor(model => model.ExchangeRate)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.TotalAmount):</strong> <span class="ms-2">@Html.DisplayFor(model => model.TotalAmount)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.PayableAmount):</strong> <span class="ms-2">@Html.DisplayFor(model => model.PayableAmount)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.AdjustmentAmount):</strong> <span class="ms-2">@Html.DisplayFor(model => model.AdjustmentAmount)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.FinalAmount):</strong> <span class="ms-2">@Html.DisplayFor(model => model.FinalAmount)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedDate):</strong> <span class="ms-2">@(Model.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.CreatedBy)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedDate):</strong> <span class="ms-2">@(Model.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.ModifiedBy)</span></p>
+            </div>
+            <form asp-action="Delete">
+                @{
+                    var TypeKeyMapEdit = new Dictionary<string, string>
+                    {
+                        ["Watch"] = "1c2d3e4f-5a6b-7c8d-9e0f-987061521a09",
+                        ["Item"] = "1c2d3e4f-5a6b-7c8d-9e0f-432516076f54"
+                    };
+
+                    string menuKeyEdit;
+                    var TypeEdit = ViewBag.Type?.ToString();
+                }
+
+                @if (TypeKeyMapEdit.TryGetValue(TypeEdit, out menuKeyEdit))
+                {
+                    if (HttpContextAccessor.HttpContext.HasAccess(menuKeyEdit))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model?.Id" asp-route-type="@type" class="btn btn-primary">Edit</a>
+                    }
+                }
+            </form>
+            <hr />
+            @{
+                var isWatch = type == "Watch";
+                var isItem = type == "Item";
+            }
+            <h5>@(isWatch ? "Watch Details" : "Item Details")</h5>
+            <table class="table table-bordered table-striped">
+                @if (isWatch)
+                {
+                    <thead class="table-light">
+                        <tr>
+                            <th>@Html.DisplayName("Reference No")</th>
+                            <th>@Html.DisplayName("Model No")</th>
+                            <th>@Html.DisplayName("Serial No")</th>
+                            <th>@Html.DisplayName("Company")</th>
+                            <th>@Html.DisplayName("Condition")</th>
+                            <th>@Html.DisplayName("Manufacturing Date")</th>
+                            <th>@Html.DisplayName("Full Set")</th>
+                            <th>@Html.DisplayName("Tag")</th>
+                            <th>@Html.DisplayName("Box")</th>
+                            <th>@Html.DisplayName("Certificate")</th>
+                            <th>@Html.DisplayName("Invoice")</th>
+                            <th>@Html.DisplayName("Price")</th>
+                            <th>@Html.DisplayName("Created Date")</th>
+                            <th>@Html.DisplayName("Created By")</th>
+                            <th>@Html.DisplayName("Modified Date")</th>
+                            <th>@Html.DisplayName("Modified By")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var it in (Model.Items ?? new List<AdminAccounts.Models.SaleItem>()))
+                        {
+                            <tr>
+                                <td>@it.PurchaseItem?.ReferenceNo</td>
+                                <td>@it.PurchaseItem?.ModelNo</td>
+                                <td>@it.PurchaseItem?.SerialNo</td>
+                                <td>@it.PurchaseItem?.Company?.CompanyName</td>
+                                <td>@it.PurchaseItem?.ProductConditionType?.Name</td>
+                                <td>@it.PurchaseItem?.ManufacturingDate</td>
+                                <td>
+                                    @if (it.PurchaseItem?.FullSet == true)
+                                    {
+                                        <span class="badge bg-success">Yes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">No</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (it.PurchaseItem?.Tag == true)
+                                    {
+                                        <span class="badge bg-success">Yes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">No</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (it.PurchaseItem?.Box == true)
+                                    {
+                                        <span class="badge bg-success">Yes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">No</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (it.PurchaseItem?.Certificate == true)
+                                    {
+                                        <span class="badge bg-success">Yes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">No</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (it.PurchaseItem?.Invoice == true)
+                                    {
+                                        <span class="badge bg-success">Yes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">No</span>
+                                    }
+                                </td>
+                                <td>@it.Price.ToString("N2")</td>
+                                <td>@(it.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</td>
+                                <td>@Html.DisplayFor(modelItem => it.CreatedBy)</td>
+                                <td>@(it.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</td>
+                                <td>@Html.DisplayFor(modelItem => it.ModifiedBy)</td>
+                            </tr>
+                        }
+                    </tbody>
+                }
+                @if (isItem)
+                {
+                    <thead class="table-light">
+                        <tr>
+                            <th>@Html.DisplayName("Item")</th>
+                            <th>@Html.DisplayName("Quantity")</th>
+                            <th>@Html.DisplayName("Rate")</th>
+                            <th>@Html.DisplayName("Price")</th>
+                            <th>@Html.DisplayName("Created Date")</th>
+                            <th>@Html.DisplayName("Created By")</th>
+                            <th>@Html.DisplayName("Modified Date")</th>
+                            <th>@Html.DisplayName("Modified By")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var it in (Model.Items ?? new List<AdminAccounts.Models.SaleItem>()))
+                        {
+                            <tr>
+                                <td>@it.Item?.ItemName</td>
+                                <td>@(it.Quantity?.ToString("N3") ?? "-")</td>
+                                <td>@(it.Rate?.ToString("N9") ?? "-")</td>
+                                <td>@it.Price.ToString("N2")</td>
+                                <td>@(it.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</td>
+                                <td>@Html.DisplayFor(modelItem => it.CreatedBy)</td>
+                                <td>@(it.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</td>
+                                <td>@Html.DisplayFor(modelItem => it.ModifiedBy)</td>
+                            </tr>
+                        }
+                    </tbody>
+                }
+            </table>
+        </div>
+    </div>
+</div>

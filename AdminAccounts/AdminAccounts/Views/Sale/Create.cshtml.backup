@@ -1,0 +1,703 @@
+﻿@model AdminAccounts.Models.Sale
+
+@{
+    var type = ViewBag.Type as string ?? "Watch";
+    ViewData["Title"] = $"Create {type} Sale";
+}
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                <a asp-action="Index" asp-route-type="@type" class="btn btn-primary">Back to List</a>
+            </div>
+            <h4 class="page-title">Create @type Sale</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" asp-route-type="@type">
+            <input type="hidden" name="type" value="@type" />
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="row g-2 mb-2">
+                    <div class="col form-group">
+                        <label asp-for="Date" class="control-label required_star mb-1"></label>
+                        <input asp-for="Date" class="form-control" />
+                        <span asp-validation-for="Date" class="text-danger"></span>
+                    </div>
+                    <div class="col form-group">
+                    <label asp-for="SrNo" class="control-label required_star mb-1"></label>
+                        <input asp-for="SrNo" class="form-control" value="@(ViewBag.NextSrNo ?? Model?.SrNo)" readonly />
+                        <span asp-validation-for="SrNo" class="text-danger"></span>
+                    </div>
+                    <div class="col form-group">
+                        <label asp-for="PartyId" class="control-label required_star mb-1"></label>
+                    <select asp-for="PartyId" class ="form-control" asp-items="ViewBag.PartyId">
+                    <option value="">-- Select --</option>
+                    </select>
+                    <span asp-validation-for="PartyId" class="text-danger"></span>
+                    </div>
+                    <div class="col form-group">
+                        <label asp-for="PaymentType" class="control-label required_star mb-1"></label>
+                        <select asp-for="PaymentType" class="form-control">
+                            <option value="">-- Select --</option>
+                            <option value="COD">COD</option>
+                            <option value="Due">Due</option>
+                        </select>
+                        <span asp-validation-for="PaymentType" class="text-danger"></span>
+                    </div>
+                    <div class="col form-group">
+                        <label asp-for="DueDate" class="control-label mb-1"></label>
+                        <input asp-for="DueDate" class="form-control" />
+                        <span asp-validation-for="DueDate" class="text-danger"></span>
+                    </div>
+                </div>
+               
+
+                <hr />
+                <h5>Items</h5>
+                <div class="text-danger">@Html.ValidationMessage("Items")</div>
+                <table class="table" id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th>Purchase Item</th>
+                            <th>Price</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var items = Model?.Items?.ToList() ?? new List<AdminAccounts.Models.SaleItem>();
+                        }
+                        @for (var i = 0; i < items.Count; i++)
+                        {
+                            var it = items[i];
+                            <tr>
+                                <td>
+                                    <select name="items[@i].PurchaseItemId" class="form-control">
+                                    <option value="">-- Select --</option>
+                                        @foreach (var opt in (((SelectList)ViewBag.AvailablePurchaseItems) ?? new SelectList(Enumerable.Empty<SelectListItem>(), "Value", "Text"))) {
+                                            var selected = (opt.Value == it.PurchaseItemId.ToString()) ? "selected" : "";
+                                            @:<option value="@opt.Value" @selected>@opt.Text</option>
+                                        }
+                                    </select>
+                                    <div class="text-danger">@Html.ValidationMessage($"items[{i}].PurchaseItemId")</div>
+                                </td>
+                                <td>
+                                    <input name="items[@i].Price" class="form-control" type="number" step="0.01" min="0" value="@it.Price" />
+                                    <div class="text-danger">@Html.ValidationMessage($"items[{i}].Price")</div>
+                                </td>
+                                <td><button type="button" class="btn btn-sm btn-danger remove">Remove</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="d-flex align-items-center">
+                    <div style="width:53%;">
+                        <button type="button" class="btn btn-secondary d-inline" id="addItemBtn">Add Item</button>
+                    </div>
+                    <div class="d-flex align-items-center gap-1" style="margin-right:116px;">
+                        <label asp-for="TotalAmount" class="control-label required_star mb-1" style="white-space: nowrap;"></label>
+                        <input readOnly asp-for="TotalAmount" class="form-control bg-light" style="width:100%;" />
+                        <span asp-validation-for="TotalAmount" class="text-danger"></span>                
+                    </div>
+                </div>
+                <div class="row g-2 mt-2">
+                    <div class="col form-group">
+                        <label asp-for="AccountId" class="control-label mb-1"></label>
+                        <select asp-for="AccountId" class ="form-control" asp-items="ViewBag.AccountId" >
+                            <option value="">-- Select --</option>
+                        </select>
+                    <span asp-validation-for="AccountId" class="text-danger"></span>
+                    </div>
+                    <div class="col form-group">
+                        <label asp-for="PriceTypeId" class="control-label mb-1"></label>
+                        <select asp-for="PriceTypeId" class="form-control" asp-items="ViewBag.PriceTypeId">
+                            <option value="">-- Select --</option>
+                        </select>
+                    <span asp-validation-for="PriceTypeId" class="text-danger"></span>
+                    </div>
+                    <div class="col form-group">
+                        <label asp-for="ExchangeRate" class="control-label required_star mb-1"></label>
+                        <input asp-for="ExchangeRate" class="form-control" />
+                        <span asp-validation-for="ExchangeRate" class="text-danger"></span>
+                    </div>
+                
+                    <div class="col form-group">
+                        <label asp-for="PayableAmount" class="control-label mb-1"></label>
+                        <input readOnly asp-for="PayableAmount" class="form-control bg-light" />
+                        <span asp-validation-for="PayableAmount" class="text-danger"></span>
+                    </div>
+                
+                    <div class="col form-group">
+                        <label asp-for="AdjustmentAmount" class="control-label mb-1"></label>
+                        <input asp-for="AdjustmentAmount" class="form-control" />
+                        <span asp-validation-for="AdjustmentAmount" class="text-danger"></span>
+                    </div>
+
+                    <div class="col form-group">
+                        <label asp-for="FinalAmount" class="control-label required_star mb-1"></label>
+                        <input readOnly asp-for="FinalAmount" class="form-control bg-light" />
+                        <span asp-validation-for="FinalAmount" class="text-danger"></span>
+                    </div>
+                    <div class="col form-group">
+                        <label asp-for="Notes" class="control-label mb-1"></label>
+                        <input asp-for="Notes" class="form-control" />
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="form-group mt-2">
+                    <input type="submit" value="Create" class="btn btn-primary" />
+                </div>
+         </form>
+    </div>
+</div>
+
+<!-- hidden template for options -->
+<select id="purchaseItemsTemplate" style="display:none" asp-items="ViewBag.AvailablePurchaseItems"></select>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        (function(){
+            const optionsHtml = document.getElementById('purchaseItemsTemplate').innerHTML;
+            const tbody = document.querySelector('#itemsTable tbody');
+            const addBtn = document.getElementById('addItemBtn');
+            function newRow(i) {
+                return `
+                    <tr>
+                        <td>
+                            <select name="items[${i}].PurchaseItemId" class="form-control">
+                                <option value="">-- Select --</option>
+                                ${optionsHtml}
+                            </select>
+                        </td>
+                        <td><input name="items[${i}].Price" class="form-control" type="number" step="0.01" min="0" /></td>
+                        <td><button type="button" class="btn btn-sm btn-danger remove">Remove</button></td>
+                    </tr>`;
+            }
+
+            function reindex(){
+                [...tbody.querySelectorAll('tr')].forEach((tr, idx)=>{
+                    tr.querySelectorAll('input,select').forEach(el=>{
+                        const name=el.getAttribute('name'); if(!name) return;
+                        el.setAttribute('name', name.replace(/items\[\d+\]/, `items[${idx}]`));
+                    });
+                });
+            }
+            addBtn?.addEventListener('click', ()=>{
+                const idx = tbody.children.length;
+                tbody.insertAdjacentHTML('beforeend', newRow(idx));
+            });
+            tbody.addEventListener('click', (e)=>{
+                if(e.target.classList.contains('remove')){ e.target.closest('tr').remove(); reindex(); }
+            });
+        })();
+    </script>
+}
+
+
+
+<script>
+
+// ===========================
+// PRICE CALCULATOR MODULE
+// ===========================
+
+// Function to calculate total from all items[i].Price inputs
+function calculateTotal() {
+  const priceInputs = document.querySelectorAll('input[name^="items["][name$="].Price"]');
+  
+  let total = 0;
+  priceInputs.forEach(input => {
+    const value = parseFloat(input.value) || 0;
+    total += value;
+  });
+  
+  return total;
+}
+
+// Function to update all calculations
+function updateCalculations() {
+  const totalAmountInput = document.getElementById('TotalAmount');
+  const exchangeRateInput = document.getElementById('ExchangeRate');
+  const adjustmentAmountInput = document.getElementById('AdjustmentAmount');
+  const finalAmountInput = document.getElementById('FinalAmount');
+  const payableAmountInput = document.getElementById('PayableAmount');
+  
+  // Calculate and set TotalAmount
+  const totalAmount = calculateTotal();
+  if (totalAmountInput) {
+    totalAmountInput.value = totalAmount.toFixed(2);
+  }
+  
+  // Get values for calculation
+  const exchangeRate = parseFloat(exchangeRateInput?.value) || 0;
+  const adjustmentAmount = parseFloat(adjustmentAmountInput?.value) || 0;
+  
+  // Calculate FinalAmount
+  let finalAmount = 0;
+  
+  // Only calculate if exchangeRate is greater than 0 to avoid division by zero
+  if (exchangeRate > 0) {
+    finalAmount = totalAmount / exchangeRate;
+    
+    // If AdjustmentAmount is positive, subtract it from FinalAmount
+    if (adjustmentAmount > 0) {
+      finalAmount = finalAmount - adjustmentAmount;
+    }
+  }
+  
+  // Check if finalAmount is valid (not NaN or Infinity)
+  if (!isFinite(finalAmount)) {
+    finalAmount = 0;
+  }
+  
+  // Set FinalAmount
+  if (finalAmountInput) {
+    finalAmountInput.value = finalAmount.toFixed(2);
+  }
+  
+  // Calculate and set PayableAmount
+  if (payableAmountInput) {
+    let payableAmount = 0;
+    
+    if (exchangeRate > 0) {
+      payableAmount = finalAmount * exchangeRate;
+    }
+    
+    // Check if payableAmount is valid (not NaN or Infinity)
+    if (!isFinite(payableAmount)) {
+      payableAmount = 0;
+    }
+    
+    payableAmountInput.value = payableAmount.toFixed(2);
+  }
+}
+
+// Add event listeners to all price inputs
+function attachPriceListeners() {
+  const priceInputs = document.querySelectorAll('input[name^="items["][name$="].Price"]');
+  
+  priceInputs.forEach(input => {
+    input.removeEventListener('input', updateCalculations);
+    input.addEventListener('input', updateCalculations);
+  });
+}
+
+// Add event listeners to calculation inputs
+function attachCalculationListeners() {
+  const exchangeRateInput = document.getElementById('ExchangeRate');
+  const adjustmentAmountInput = document.getElementById('AdjustmentAmount');
+  
+  if (exchangeRateInput) {
+    exchangeRateInput.addEventListener('input', updateCalculations);
+  }
+  
+  if (adjustmentAmountInput) {
+    adjustmentAmountInput.addEventListener('input', updateCalculations);
+  }
+}
+
+// ===========================
+// ACCOUNT HANDLER MODULE
+// ===========================
+
+// Function to handle AccountId change and update ExchangeRate
+function handleAccountIdChange() {
+  const accountSelect = document.getElementById('AccountId');
+  const exchangeRateInput = document.getElementById('ExchangeRate');
+  
+  if (!accountSelect || !exchangeRateInput) {
+    return;
+  }
+  
+  // Get selected option text
+  const selectedOption = accountSelect.options[accountSelect.selectedIndex];
+  const selectedText = selectedOption ? selectedOption.text.trim() : '';
+  
+  // Extract currency code after the last dash (-)
+  let currencyCode = '';
+  if (selectedText && selectedText.includes('-')) {
+    const parts = selectedText.split('-');
+    currencyCode = parts[parts.length - 1].trim().toUpperCase();
+  }
+  
+  // Check if USD is the currency code
+  if (currencyCode === 'USD') {
+    exchangeRateInput.value = '1';
+    exchangeRateInput.readOnly = true;
+    exchangeRateInput.style.backgroundColor = '#e9ecef';
+    exchangeRateInput.style.cursor = 'not-allowed';
+  } else {
+    exchangeRateInput.readOnly = false;
+    exchangeRateInput.style.backgroundColor = '';
+    exchangeRateInput.style.cursor = '';
+  }
+  
+  // Trigger calculation update
+  if (typeof updateCalculations === 'function') {
+    updateCalculations();
+  }
+}
+
+function initializeAccountHandler() {
+  const accountSelect = document.getElementById('AccountId');
+  
+  if (accountSelect) {
+    accountSelect.addEventListener('change', handleAccountIdChange);
+    handleAccountIdChange();
+  }
+}
+
+// ===========================
+// PRICE TYPE HANDLER MODULE
+// ===========================
+
+// Function to handle PriceTypeId change and update ExchangeRate
+function handlePriceTypeChange() {
+  const priceTypeSelect = document.getElementById('PriceTypeId');
+  const exchangeRateInput = document.getElementById('ExchangeRate');
+  
+  if (!priceTypeSelect || !exchangeRateInput) {
+    return;
+  }
+  
+  // Get selected option text
+  const selectedOption = priceTypeSelect.options[priceTypeSelect.selectedIndex];
+  const selectedText = selectedOption ? selectedOption.text.trim().toUpperCase() : '';
+  
+  // Check if USD is selected
+  if (selectedText === 'USD') {
+    exchangeRateInput.value = '1';
+    exchangeRateInput.readOnly = true;
+    exchangeRateInput.style.backgroundColor = '#e9ecef';
+    exchangeRateInput.style.cursor = 'not-allowed';
+  } else {
+    exchangeRateInput.readOnly = false;
+    exchangeRateInput.style.backgroundColor = '';
+    exchangeRateInput.style.cursor = '';
+  }
+  
+  // Trigger calculation update
+  if (typeof updateCalculations === 'function') {
+    updateCalculations();
+  }
+}
+
+function initializePriceTypeHandler() {
+  const priceTypeSelect = document.getElementById('PriceTypeId');
+  
+  if (priceTypeSelect) {
+    priceTypeSelect.addEventListener('change', handlePriceTypeChange);
+    handlePriceTypeChange();
+  }
+}
+
+// ===========================
+// PAYMENT TYPE HANDLER MODULE
+// ===========================
+
+// Helper function to find parent div with class "col form-group"
+function findFormGroupParent(element) {
+  if (!element) return null;
+  
+  let parent = element.parentElement;
+  while (parent) {
+    if (parent.classList && parent.classList.contains('col') && parent.classList.contains('form-group')) {
+      return parent;
+    }
+    parent = parent.parentElement;
+  }
+  return null;
+}
+
+// Function to hide all children inside a form group
+function hideFormGroupChildren(formGroup) {
+  if (!formGroup) return;
+  
+  // Find and hide label
+  const label = formGroup.querySelector('label');
+  if (label) {
+    label.classList.add('hidden');
+    label.style.display = 'none';
+  }
+  
+  // Find and hide all inputs and selects
+  const inputs = formGroup.querySelectorAll('input, select');
+  inputs.forEach(input => {
+    input.classList.add('hidden');
+    if (input.type !== 'hidden') {
+      input.style.display = 'none';
+    }
+  });
+  
+  // Find and hide validation span
+  const validationSpan = formGroup.querySelector('span[data-valmsg-for]');
+  if (validationSpan) {
+    validationSpan.classList.add('hidden');
+    validationSpan.style.display = 'none';
+  }
+}
+
+// Function to show all children inside a form group
+function showFormGroupChildren(formGroup) {
+  if (!formGroup) return;
+  
+  // Find and show label
+  const label = formGroup.querySelector('label');
+  if (label) {
+    label.classList.remove('hidden');
+    label.style.display = '';
+  }
+  
+  // Find and show all inputs (except hidden type inputs)
+  const inputs = formGroup.querySelectorAll('input, select');
+  inputs.forEach(input => {
+    if (input.type !== 'hidden') {
+      input.classList.remove('hidden');
+      input.style.display = '';
+    }
+  });
+  
+  // Find and show validation span
+  const validationSpan = formGroup.querySelector('span[data-valmsg-for]');
+  if (validationSpan) {
+    validationSpan.classList.remove('hidden');
+    validationSpan.style.display = '';
+  }
+}
+
+// Function to validate required fields and update submit button
+function validateAndUpdateSubmitButton() {
+  const paymentTypeSelect = document.getElementById('PaymentType');
+  const accountSelect = document.getElementById('AccountId');
+  const priceTypeSelect = document.getElementById('PriceTypeId');
+  const dueDateInput = document.getElementById('DueDate');
+  const submitButton = document.querySelector('input[type="submit"][value="Create"]');
+  const accountError = document.querySelector('span[data-valmsg-for="AccountId"]');
+  const priceTypeError = document.querySelector('span[data-valmsg-for="PriceTypeId"]');
+  const dueDateError = document.querySelector('span[data-valmsg-for="DueDate"]');
+  
+  if (!paymentTypeSelect || !submitButton) {
+    return;
+  }
+  
+  const selectedValue = paymentTypeSelect.value;
+  let isValid = true;
+  
+  // Check based on payment type
+  if (selectedValue === 'COD') {
+    // COD requires AccountId
+    if (accountSelect && (!accountSelect.value || accountSelect.value === '')) {
+      isValid = false;
+      if (accountError) {
+        accountError.textContent = 'The Account field is required.';
+        accountError.classList.add('field-validation-error');
+        accountError.classList.remove('field-validation-valid');
+      }
+    } else {
+      if (accountError) {
+        accountError.textContent = '';
+        accountError.classList.remove('field-validation-error');
+        accountError.classList.add('field-validation-valid');
+      }
+    }
+    
+    // Clear PriceType error
+    if (priceTypeError) {
+      priceTypeError.textContent = '';
+      priceTypeError.classList.remove('field-validation-error');
+      priceTypeError.classList.add('field-validation-valid');
+    }
+    
+    // Clear DueDate error
+    if (dueDateError) {
+      dueDateError.textContent = '';
+      dueDateError.classList.remove('field-validation-error');
+      dueDateError.classList.add('field-validation-valid');
+    }
+    
+  } else if (selectedValue === 'Due') {
+    // Due requires PriceTypeId and DueDate
+    if (priceTypeSelect && (!priceTypeSelect.value || priceTypeSelect.value === '')) {
+      isValid = false;
+      if (priceTypeError) {
+        priceTypeError.textContent = 'The Price Type field is required.';
+        priceTypeError.classList.add('field-validation-error');
+        priceTypeError.classList.remove('field-validation-valid');
+      }
+    } else {
+      if (priceTypeError) {
+        priceTypeError.textContent = '';
+        priceTypeError.classList.remove('field-validation-error');
+        priceTypeError.classList.add('field-validation-valid');
+      }
+    }
+    
+    // Validate DueDate
+    if (dueDateInput && (!dueDateInput.value || dueDateInput.value === '')) {
+      isValid = false;
+      if (dueDateError) {
+        dueDateError.textContent = 'The Due Date field is required.';
+        dueDateError.classList.add('field-validation-error');
+        dueDateError.classList.remove('field-validation-valid');
+      }
+    } else {
+      if (dueDateError) {
+        dueDateError.textContent = '';
+        dueDateError.classList.remove('field-validation-error');
+        dueDateError.classList.add('field-validation-valid');
+      }
+    }
+    
+    // Clear Account error
+    if (accountError) {
+      accountError.textContent = '';
+      accountError.classList.remove('field-validation-error');
+      accountError.classList.add('field-validation-valid');
+    }
+  }
+  
+  // Enable/disable submit button
+  submitButton.disabled = !isValid;
+  if (!isValid) {
+    submitButton.style.opacity = '0.5';
+    submitButton.style.cursor = 'not-allowed';
+  } else {
+    submitButton.style.opacity = '';
+    submitButton.style.cursor = '';
+  }
+}
+
+// Function to handle PaymentType change and show/hide form group children
+function handlePaymentTypeChange() {
+  const paymentTypeSelect = document.getElementById('PaymentType');
+  const dueDateInput = document.getElementById('DueDate');
+  const accountSelect = document.getElementById('AccountId');
+  const priceTypeSelect = document.getElementById('PriceTypeId');
+  
+  if (!paymentTypeSelect) {
+    return;
+  }
+  
+  // Find parent form groups
+  const dueDateFormGroup = findFormGroupParent(dueDateInput);
+  const accountFormGroup = findFormGroupParent(accountSelect);
+  const priceTypeFormGroup = findFormGroupParent(priceTypeSelect);
+  
+  const selectedValue = paymentTypeSelect.value;
+  
+  // Handle based on selection
+  if (selectedValue === 'COD') {
+    // COD: Hide DueDate children, Show AccountId children, Hide PriceTypeId children
+    hideFormGroupChildren(dueDateFormGroup);
+    if (dueDateInput) {
+      dueDateInput.value = '';
+      dueDateInput.removeAttribute('required');
+    }
+    
+    showFormGroupChildren(accountFormGroup);
+    if (accountSelect) {
+      accountSelect.disabled = false;
+      accountSelect.setAttribute('required', 'required');
+      accountSelect.addEventListener('change', validateAndUpdateSubmitButton);
+    }
+    
+    hideFormGroupChildren(priceTypeFormGroup);
+    if (priceTypeSelect) {
+      priceTypeSelect.value = '';
+      priceTypeSelect.removeAttribute('required');
+    }
+    
+  } else if (selectedValue === 'Due') {
+    // Due: Show DueDate children, Hide AccountId children, Show PriceTypeId children
+    showFormGroupChildren(dueDateFormGroup);
+    if (dueDateInput) {
+      dueDateInput.disabled = false;
+      dueDateInput.setAttribute('required', 'required');
+      dueDateInput.addEventListener('change', validateAndUpdateSubmitButton);
+    }
+    
+    hideFormGroupChildren(accountFormGroup);
+    if (accountSelect) {
+      accountSelect.value = '';
+      accountSelect.removeAttribute('required');
+    }
+    
+    showFormGroupChildren(priceTypeFormGroup);
+    if (priceTypeSelect) {
+      priceTypeSelect.disabled = false;
+      priceTypeSelect.setAttribute('required', 'required');
+      priceTypeSelect.addEventListener('change', validateAndUpdateSubmitButton);
+    }
+    
+  } else {
+    // Default/No selection: Hide all children
+    hideFormGroupChildren(dueDateFormGroup);
+    if (dueDateInput) {
+      dueDateInput.value = '';
+      dueDateInput.removeAttribute('required');
+    }
+    
+    hideFormGroupChildren(accountFormGroup);
+    if (accountSelect) accountSelect.removeAttribute('required');
+    
+    hideFormGroupChildren(priceTypeFormGroup);
+    if (priceTypeSelect) priceTypeSelect.removeAttribute('required');
+  }
+  
+  // Validate after changes
+  validateAndUpdateSubmitButton();
+}
+
+function initializePaymentTypeHandler() {
+  const paymentTypeSelect = document.getElementById('PaymentType');
+  
+  if (paymentTypeSelect) {
+    paymentTypeSelect.addEventListener('change', handlePaymentTypeChange);
+    handlePaymentTypeChange();
+  }
+}
+
+// ===========================
+// MASTER INITIALIZATION
+// ===========================
+
+function initializeAllModules() {
+  // Initialize Price Calculator
+  attachPriceListeners();
+  attachCalculationListeners();
+  updateCalculations();
+  
+  // Initialize Account Handler
+  initializeAccountHandler();
+  
+  // Initialize Price Type Handler
+  initializePriceTypeHandler();
+  
+  // Initialize Payment Type Handler
+  initializePaymentTypeHandler();
+  
+  // MutationObserver for dynamic price inputs
+  const observer = new MutationObserver(() => {
+    attachPriceListeners();
+    updateCalculations();
+  });
+  
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+}
+
+// Run initialization when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeAllModules);
+} else {
+  initializeAllModules();
+}
+</script>

@@ -1,0 +1,164 @@
+﻿@model AdminAccounts.Models.Payment
+
+@{
+    ViewData["Title"] = "Payment Create";
+}
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @{
+                var TypeKeyMapIndex = new Dictionary<string, string>
+                {
+                    ["In"] = "9c0d1e2f-3a4b-5c6d-7e8f-76584930a287",
+                    ["Out"] = "9c0d1e2f-3a4b-5c6d-7e8f-21039485f732"
+                };
+                string menuKeyIndex;
+                var TypeIndex = ViewBag.PaymentType?.ToString();
+            }
+            @if (TypeKeyMapIndex.TryGetValue(TypeIndex, out menuKeyIndex))
+            {
+                if (HttpContextAccessor.HttpContext.HasAccess(menuKeyIndex))
+                {
+                <a asp-action="Index" class="btn btn-primary" asp-route-PaymentType="@Model.Type">Back to List</a>
+                }
+            }
+            </div>
+            <h4 class="page-title">Create Payment</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create">
+            <input type="hidden" asp-for="Type" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row g-2">
+                <div class="col-3 form-group">
+                    <label asp-for="Date" class="control-label required_star mb-1"></label>
+                    <input asp-for="Date" class="form-control" />
+                    <span asp-validation-for="Date" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="PartyId" class="control-label required_star mb-1"></label>
+                    <select asp-for="PartyId" class="form-control" asp-items="ViewBag.PartyId">
+                        <option value="">-- Select --</option>
+                    </select>
+                    <span asp-validation-for="PartyId" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="AccountId" class="control-label required_star mb-1"></label>
+                    <select asp-for="AccountId" class="form-control" asp-items="ViewBag.AccountId">
+                        <option value="">-- Select --</option>
+                    </select>
+                    <span asp-validation-for="AccountId" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="Amount" class="control-label required_star mb-1"></label>
+                    <input asp-for="Amount" class="form-control" />
+                    <span asp-validation-for="Amount" class="text-danger"></span>
+                </div>
+
+                <div class="col-3 form-group">
+                    <label asp-for="ExchangeRate" class="control-label required_star mb-1"></label>
+                    <input asp-for="ExchangeRate" class="form-control" />
+                    <span asp-validation-for="ExchangeRate" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="FinalAmount" class="control-label required_star mb-1"></label>
+                    <input readonly asp-for="FinalAmount" class="form-control bg-light" />
+                    <span asp-validation-for="FinalAmount" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="Notes" class="control-label mb-1"></label>
+                    <input asp-for="Notes" class="form-control" />
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+                @{
+                 var TypeKeyMapCreate = new Dictionary<string, string>
+                    {
+                        ["In"] = "5c6d7e8f-9a0b-1c2d-3e4f-87695041b398",
+                        ["Out"] = "5c6d7e8f-9a0b-1c2d-3e4f-321405960843"
+                    };
+
+                    string menuKeyCreate;
+                    var TypeCreate = ViewBag.PaymentType?.ToString();
+                }
+                @if (TypeKeyMapCreate.TryGetValue(TypeCreate, out menuKeyCreate))
+                {
+                    if (HttpContextAccessor.HttpContext.HasAccess(menuKeyCreate))
+                    {
+                    <div class="col-12 form-group">
+                        <input type="submit" value="Create" class="btn btn-primary" />
+                    </div>
+                    }
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+<script>
+    // Wrap everything in DOMContentLoaded to ensure elements exist
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get references to all form elements
+      const accountSelect = document.getElementById('AccountId');
+      const amountInput = document.getElementById('Amount');
+      const exchangeRateInput = document.getElementById('ExchangeRate');
+      const finalAmountInput = document.getElementById('FinalAmount');
+
+      // Function to calculate final amount
+      function calculateFinalAmount() {
+        const amount = parseFloat(amountInput.value) || 0;
+        const exchangeRate = parseFloat(exchangeRateInput.value) || 0;
+        const finalAmount = amount / exchangeRate;
+        finalAmountInput.value = finalAmount.toFixed(2);
+      }
+
+      // Function to handle account change
+      function handleAccountChange() {
+        const selectedValue = accountSelect.value;
+        const selectedText = accountSelect.options[accountSelect.selectedIndex].text;
+
+        // console.log('Account value:', selectedValue, '| Text:', selectedText); // Debug log
+
+        // Check if selected option text is USD (case-insensitive)
+        if (selectedText.toUpperCase() === 'USD') {
+          // Set exchange rate to 1 and make it readonly
+          exchangeRateInput.value = '1';
+          exchangeRateInput.readOnly = true;
+          exchangeRateInput.classList.add('readonly-field');
+
+          // Final amount equals amount
+          const amount = parseFloat(amountInput.value) || 0;
+          finalAmountInput.value = amount.toFixed(2);
+
+        //   console.log('USD selected - Exchange rate locked to 1'); // Debug log
+        } else {
+          // Make exchange rate editable
+          exchangeRateInput.readOnly = false;
+          exchangeRateInput.classList.remove('readonly-field');
+
+          // Calculate final amount based on current values
+          calculateFinalAmount();
+
+        //   console.log('Other currency selected - Exchange rate editable'); // Debug log
+        }
+      }
+
+      // Event listeners
+      accountSelect.addEventListener('change', handleAccountChange);
+      amountInput.addEventListener('input', calculateFinalAmount);
+      exchangeRateInput.addEventListener('input', calculateFinalAmount);
+
+      // Initialize on page load
+      handleAccountChange();
+    });
+</script>

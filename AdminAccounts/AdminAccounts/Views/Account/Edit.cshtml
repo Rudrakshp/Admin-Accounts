@@ -1,0 +1,89 @@
+﻿@model AdminAccounts.Models.AccountMaster
+
+@{
+    ViewData["Title"] = "Account Edit";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                @if (HttpContextAccessor.HttpContext.HasAccess("1c2d3e4f-5a6b-7c8d-9e0f-432516072b54"))
+                {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+                }
+            </div>
+            <h4 class="page-title">Edit Account</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="d-flex justify-content-center">
+    <div class="card" style="max-width: 400px; width: 100%;">
+        <div class="card-body">
+            <form asp-action="Edit" class="d-flex flex-column gap-2">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label asp-for="AccountName" class="control-label required_star mb-1"></label>
+                    <input asp-for="AccountName" class="form-control" />
+                    <span asp-validation-for="AccountName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="PriceTypeId" class="control-label mb-1"></label>
+                    <select asp-for="PriceTypeId" class="form-control" asp-items="ViewBag.PriceTypeId">
+                        <option value="">-- Select --</option>
+                    </select>
+                    <div class="position-relative w-100">
+                        <span tabindex="0" data-dropdown-button data-dropdown-id="ABCSelection" data-display-columns="0,1,2" data-value-column="" class="form-control w-100 d-flex justify-content-between align-items-center cursor-pointer focus-outline-none focus-ring-2 focus-ring-c11">
+                            <span data-dropdown-text>Select</span>
+                            <div>
+                                <i data-dropdown-clear class="ri-close-circle-line fs-4 text-danger cursor-pointer d-none"></i>
+                                <i class="ri-arrow-down-s-line fs-4 text-secondary"></i>
+                            </div>
+                        </span>
+                        <input tabindex="-1" readonly name="PriceTypeId" value="@Model.PriceTypeId" id="PriceTypeId" data-hidden-input data-dropdown-id="ABCSelection" class="form-control position-absolute top-0 end-0 opacity-0 pointer-events-none" />
+                        <div data-dropdown-menu data-dropdown-id="ABCSelection" class="position-absolute top-100 start-0 z-50 border_4 bg-white w-100 mt-2 shadow-sm rounded d-none">
+                            <div class="max-h-60 overflow-y-auto">
+                                <table class="w-100 small text-start">
+                                    <thead class="bg-light sticky-top">
+                                        <tr>
+                                            <th class="px-2 py-1 border_4">Price Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody data-dropdown-list>
+                                        @foreach (var item in ViewBag.PriceTypeId)
+                                        {
+                                            <tr class="cursor-pointer hover:bg-light" data-id="@item.Value">
+                                                <td class="px-3 py-2 border_4">@item.Text</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Description" class="control-label mb-1"></label>
+                    <textarea asp-for="Description" rows="2" cols="20" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <input type="hidden" asp-for="Id" />
+                @if (HttpContextAccessor.HttpContext.HasAccess("1c2d3e4f-5a6b-7c8d-9e0f-98706152d609"))
+                {
+                <div>
+                    <input type="submit" value="Save" class="btn btn-primary" />
+                </div>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

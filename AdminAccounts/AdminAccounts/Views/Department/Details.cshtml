@@ -1,0 +1,39 @@
+﻿@model AdminAccounts.Models.DepartmentMaster
+
+@{
+    ViewData["Title"] = "Department Details";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("d44e782d-1149-43a9-a78d-69e1c1df7c41"))
+            {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+            }            </div>
+            <h4 class="page-title">Department Details</h4>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-column gap-2">
+            <div class="text-start">
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.DepartmentName):</strong> <span class="ms-2">@Html.DisplayFor(model => model.DepartmentName)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Description):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Description)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedDate):</strong> <span class="ms-2">@(Model.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.CreatedBy)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedDate):</strong> <span class="ms-2">@(Model.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.ModifiedBy)</span></p>
+            </div>
+            @if (HttpContextAccessor.HttpContext.HasAccess("901235b9-9821-4d10-4b51-3219184120aa"))
+            {
+                <form asp-action="Delete">
+                    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary">Edit</a>
+                </form>
+            }
+        </div>
+    </div>
+</div>

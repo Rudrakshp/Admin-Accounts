@@ -1,0 +1,46 @@
+﻿@model AdminAccounts.Models.ItemMaster
+
+@{
+    ViewData["Title"] = "Item Delete";
+}
+
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("d44e782d-1149-43a9-a78d-69e1c1df7c40"))
+            {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+            }
+            </div>
+            <h4 class="page-title">Delete Item - @Html.DisplayFor(model => model.ItemName)</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-column gap-2">
+            <div class="text-start">
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ItemName):</strong> <span class="ms-2">@Html.DisplayFor(model => model.ItemName)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CurrentStock):</strong> <span class="ms-2">@Html.DisplayFor(model => model.CurrentStock)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.AveragePurchasePrice):</strong> <span class="ms-2">@Model.AveragePurchasePrice.ToString("N9")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Description):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Description)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedDate):</strong> <span class="ms-2">@(Model.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.CreatedBy)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedDate):</strong> <span class="ms-2">@(Model.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.ModifiedBy)</span></p>
+            </div>
+            @if (HttpContextAccessor.HttpContext.HasAccess("3d8a9b1c-2d34-4b51-89a1-52389012cd23"))
+            {
+                <form asp-action="Delete">
+                    <h4>Are you sure you want to delete this?</h4>
+                    <input type="hidden" asp-for="Id" />
+                    <input type="submit" value="Delete" class="btn btn-danger" />
+                </form>
+            }
+        </div>
+    </div>
+</div>

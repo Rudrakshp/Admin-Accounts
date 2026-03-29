@@ -1,0 +1,43 @@
+﻿@model AdminAccounts.Models.AccountMaster
+
+@{
+    ViewData["Title"] = "Account Details";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-76584930b487"))
+                {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+                }
+            </div>
+            <h4 class="page-title">Account Details</h4>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-column gap-2">
+            <div class="text-start">
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.AccountName):</strong> <span class="ms-2">@Html.DisplayFor(model => model.AccountName)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.Description):</strong> <span class="ms-2">@Html.DisplayFor(model => model.Description)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.PriceType.PriceType):</strong> <span class="ms-2">@Html.DisplayFor(model => model.PriceType.PriceType)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.OpeningBalance):</strong> <span class="ms-2">@Html.DisplayFor(model => model.OpeningBalance)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CurrentBalance):</strong> <span class="ms-2">@Html.DisplayFor(model => model.CurrentBalance)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedDate):</strong> <span class="ms-2">@(Model.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.CreatedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.CreatedBy)</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedDate):</strong> <span class="ms-2">@(Model.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")</span></p>
+                <p class="my-1"><strong>@Html.DisplayNameFor(model => model.ModifiedBy):</strong> <span class="ms-2">@Html.DisplayFor(model => model.ModifiedBy)</span></p>
+            </div>
+            @if (HttpContextAccessor.HttpContext.HasAccess("1c2d3e4f-5a6b-7c8d-9e0f-98706152d609"))
+            {
+            <form asp-action="Delete">
+                <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary">Edit</a>
+            </form>
+            }
+        </div>
+    </div>
+</div>

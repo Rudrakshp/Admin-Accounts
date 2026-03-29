@@ -1,0 +1,269 @@
+﻿@model List<AdminAccounts.Controllers.PartyLedgerEntry>
+
+@{
+    ViewData["Title"] = "Party Ledger";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <h4 class="page-title">Party Ledger Report</h4>
+        </div>
+    </div>
+</div>
+<style>
+    .border_4 {
+        border: 1px solid #dee2e6; /* Bootstrap gray border */
+    }
+
+    .border_b {
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .dropdown-menu-custom {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 700px;
+        z-index: 1050;
+        display: none;
+        background: white;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border-radius: 2px;
+    }
+
+    .max-h-60 {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+</style>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" asp-action="PartyLedger">
+            <div class="row g-2 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label required_star">Party (Multiple Select)</label>
+                @*     <select name="partyIds" class="form-control" multiple required style="height: 150px;">
+                        @foreach (var item in (SelectList)ViewData["PartyId"])
+                        {
+                            <option value="@item.Value" selected="@(ViewBag.PartyIds?.Contains(int.Parse(item.Value)) == true)">
+                                @item.Text
+                            </option>
+                        }
+                    </select> *@
+                    <div multi-select-custom-dropdown multi-select-custom-dropdown-id="TakaSelection" class="position-relative cursor-pointer">
+                        <span multi-select-custom-dropdown-onpageload-selection class="d-none">@(ViewBag.PartyIds != null ? string.Join(",", ViewBag.PartyIds) : "")</span>
+                        <input readonly tabindex="-1" name="partyIds" multi-select-custom-dropdown-hidden-input _asp-for="_________" class="form-control d-none w-100" />
+                        <span tabindex="0" multi-select-custom-dropdown-button class="form-control w-100 d-flex justify-content-between align-items-center">
+                            <span multi-select-custom-dropdown-label id="selectionLabel">0 items selected</span>
+                            <div>
+                                <i multi-select-custom-dropdown-remove-selection class="ri-close-circle-line cursor-pointer" style="color:red;"></i>
+                                <i class="ri-arrow-down-s-line text-xl text-gray-500"></i>
+                            </div>
+                        </span>
+                        <div tabindex="-1" multi-select-custom-dropdown-menu id="dropdownMenu" class="d-none position-absolute top-full left-0 w-100 border_4 bg-light w-100 mt-1" style="z-index:50;">
+                            <div class="bg-light p-2 border_b">
+                                <input multi-select-custom-dropdown-search type="text" class="w-full form-control" placeholder="Search..." />
+                            </div>
+                            <div tabindex="-1" multi-select-custom-dropdown-scroll-container style="max-height:240px; overflow-y:auto;">
+                                <table multi-select-custom-dropdown-menu-table class="w-100 border">
+                                    <thead class="bg-light position-sticky top-0">
+                                        <tr>
+                                            <th class="px-2 py-1 border_4">Select</th>
+                                            <th class="px-2 py-1 border_4">Party</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="pt-5">
+ 
+                                        @foreach (var item in (SelectList)ViewData["PartyId"])
+                                        {
+                                            <tr class="taka-row cursor-pointer hover:bg-gray-100 dark:hover:bg-neutral-700" data-id="@item.Value">
+                                                <td class="px-3 py-2 border_4"><input tabindex="-1" type="checkbox" name="SelectedTakaNos" id="@item.Value" value="@item.Value" class="" /></td>
+                                                <td class="px-3 py-2 border_4">@item.Text</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            @* <button type="submit" name="actionType" value="Add" class="w-100 flex justify-center btn btn-primary">Apply</button> *@
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required_star">From Date</label>
+                    <input type="date" id="fromDate" name="fromDate" class="form-control" value="@ViewBag.FromDate?.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label required_star">To Date</label>
+                    <input type="date" id="toDate" name="toDate" class="form-control" value="@ViewBag.ToDate?.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Generate Report</button>
+                </div>
+            </div>
+        </form>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="mb-3 d-flex justify-content-end gap-2">
+                <a href="@Url.Action("ExportPartyLedgerToExcel", new { partyIds = ViewBag.PartyIds, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate })"
+                   class="btn btn-success">
+                    <i class="mdi mdi-file-excel me-1"></i>Export to Excel
+                </a>
+                <a href="@Url.Action("ExportPartyLedgerToPdf", new { partyIds = ViewBag.PartyIds, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate })"
+                   class="btn btn-danger">
+                    <i class="mdi mdi-file-pdf me-1"></i>Export to PDF
+                </a>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Period:</strong> @ViewBag.FromDate?.ToString("dd/MM/yyyy") to @ViewBag.ToDate?.ToString("dd/MM/yyyy")<br />
+                <strong>Parties:</strong> @string.Join(", ", Model.Select(m => m.PartyName).Distinct())
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover table-bordered">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Date</th>
+                            <th>Title</th>
+                            <th class="text-end">Debit Amount</th>
+                            <th class="text-end">Credit Amount</th>
+                            <th class="text-end">Closing Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            string currentParty = "";
+                            decimal finalBalance = 0;
+                            decimal totalfinalBalance = 0;
+                        }
+                        @foreach (var entry in Model)
+                        {
+                            @if (currentParty != entry.PartyName)
+                            {
+                                @if (!string.IsNullOrEmpty(currentParty))
+                                {
+                                    // Add the final balance of the previous party to the total
+                                    totalfinalBalance = totalfinalBalance + finalBalance;
+                                    <tr class="table-secondary">
+                                        <td colspan="4" class="text-end"><strong>Final Balance for @currentParty:</strong></td>
+                                        <td class="text-end">
+                                            <strong class="@(finalBalance >= 0 ? "text-success" : "text-danger")">
+                                                @finalBalance.ToString("N2")
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="5" style="height: 10px; background-color: #f8f9fa;"></td>
+                                    </tr>
+                                }
+                                currentParty = entry.PartyName;
+                                <tr class="table-info">
+                                    <td colspan="5"><strong>Party: @entry.PartyName</strong></td>
+                                </tr>
+                            }
+
+                            finalBalance = entry.ClosingBalance;
+                            <tr class="@(entry.Title.Contains("Opening Balance") ? "table-warning" : "")">
+                                <td>@entry.Date.ToString("dd/MM/yyyy")</td>
+                                <td>@entry.Title</td>
+                                <td class="text-end">
+                                    @(entry.DebitAmount > 0 ? entry.DebitAmount.ToString("N2") : "-")
+                                </td>
+                                <td class="text-end">
+                                    @(entry.CreditAmount > 0 ? entry.CreditAmount.ToString("N2") : "-")
+                                </td>
+                                <td class="text-end @(entry.ClosingBalance >= 0 ? "text-success" : "text-danger")">
+                                    @entry.ClosingBalance.ToString("N2")
+                                </td>
+                            </tr>
+                        }
+                        @if (!string.IsNullOrEmpty(currentParty))
+                        {
+                            // Add the final party's balance to the total
+                            totalfinalBalance = totalfinalBalance + finalBalance;
+                            <tr class="table-secondary">
+                                <td colspan="4" class="text-end"><strong>Final Balance for @currentParty:</strong></td>
+                                <td class="text-end">
+                                    <strong class="@(finalBalance >= 0 ? "text-success" : "text-danger")">
+                                        @finalBalance.ToString("N2")
+                                    </strong>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="card border-info">
+                        <div class="card-body">
+                            <h5 class="mb-3">Summary</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="text-center p-3 bg-light rounded">
+                                        <h6 class="text-muted mb-2">Total Debit</h6>
+                                        <h4 class="text-primary mb-0">@Model.Sum(m => m.DebitAmount).ToString("N2")</h4>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center p-3 bg-light rounded">
+                                        <h6 class="text-muted mb-2">Total Credit</h6>
+                                        <h4 class="text-danger mb-0">@Model.Sum(m => m.CreditAmount).ToString("N2")</h4>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center p-3 bg-light rounded">
+                                        <h6 class="text-muted mb-2">Net Balance</h6>
+                                        <h4 class="@(totalfinalBalance >= 0 ? "text-success" : "text-warning") mb-0">
+                                            @totalfinalBalance.ToString("N2")
+                                        </h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    // Set default date to today if not already set
+    document.addEventListener('DOMContentLoaded', function() {
+        var fromDateInput = document.getElementById('fromDate');
+        var toDateInput = document.getElementById('toDate');
+        
+        if (!fromDateInput.value) {
+            var today = new Date();
+            var formattedDate = today.toISOString().split('T')[0];
+            fromDateInput.value = formattedDate;
+        }
+        
+        if (!toDateInput.value) {
+            var today = new Date();
+            var formattedDate = today.toISOString().split('T')[0];
+            toDateInput.value = formattedDate;
+        }
+    });
+</script>
+
+<style>
+    .required_star::after {
+        content: " *";
+        color: red;
+    }
+
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid #dee2e6;
+    }
+</style>

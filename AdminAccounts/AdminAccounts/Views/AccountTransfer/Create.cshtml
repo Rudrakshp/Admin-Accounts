@@ -1,0 +1,188 @@
+﻿@model AdminAccounts.Models.AccountTransfer
+
+@{
+    ViewData["Title"] = "Account Transfer Create";
+}
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-76584930e687"))
+            {
+                <a asp-action="Index" class="btn btn-primary">Back to List</a>
+            }
+            </div>
+            <h4 class="page-title">Create Account Transfer</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row g-2">
+                <div class="col-3 form-group">
+                    <label asp-for="FromAccountId" class="control-label required_star mb-1"></label>
+                    <select asp-for="FromAccountId" class="form-control" asp-items="ViewBag.FromAccountId">
+                        <option value="">-- Select --</option>
+                    </select>
+                    <span asp-validation-for="FromAccountId" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="ToAccountId" class="control-label required_star mb-1"></label>
+                    <select asp-for="ToAccountId" class="form-control" asp-items="ViewBag.ToAccountId">
+                        <option value="">-- Select --</option>
+                    </select>
+                    <span asp-validation-for="ToAccountId" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="Amount" class="control-label required_star mb-1"></label>
+                    <input asp-for="Amount" class="form-control" />
+                    <span asp-validation-for="Amount" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="ExchangeRate" class="control-label required_star mb-1"></label>
+                    <input asp-for="ExchangeRate" class="form-control" />
+                    <span asp-validation-for="ExchangeRate" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="FinalAmount" class="control-label required_star mb-1"></label>
+                    <input readonly asp-for="FinalAmount" class="form-control bg-light" />
+                    <span asp-validation-for="FinalAmount" class="text-danger"></span>
+                </div>
+                <div class="col-3 form-group">
+                    <label asp-for="Date" class="control-label required_star mb-1"></label>
+                    <input asp-for="Date" class="form-control" />
+                    <span asp-validation-for="Date" class="text-danger"></span>
+                </div>
+                <div class="col-6 form-group">
+                    <label asp-for="Notes" class="control-label mb-1"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="2" cols="5"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+                @if (HttpContextAccessor.HttpContext.HasAccess("5c6d7e8f-9a0b-1c2d-3e4f-87695041f798"))
+                {
+                <div class="col-12 form-group">
+                    <input type="submit" id="createBtn" value="Create" class="btn btn-primary" />
+                </div>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+<script>
+    // Restrict FromAccountId & ToAccountId with smart validation
+    const fromAcc = document.getElementById("FromAccountId");
+    const toAcc = document.getElementById("ToAccountId");
+
+    // Check if both selects have at least one option starting with "1-"
+    function hasPrimeOptions(selectElement) {
+        const options = Array.from(selectElement.options);
+        return options.some(opt => opt.text.startsWith("1-") && opt.value !== "");
+    }
+
+    // Check if selected value starts with "1-"
+    function isPrimeOption(selectElement) {
+        if (!selectElement.value) return false;
+        const selectedOption = selectElement.options[selectElement.selectedIndex];
+        return selectedOption && selectedOption.text.startsWith("1-");
+    }
+
+    // Get the prefix of selected option (e.g., "1-Prime", "2-basic")
+    function getOptionPrefix(selectElement) {
+        if (!selectElement.value) return null;
+        const selectedOption = selectElement.options[selectElement.selectedIndex];
+        if (!selectedOption) return null;
+
+        const text = selectedOption.text;
+        const match = text.match(/^(\d+-[^-]+)/);
+        return match ? match[1].trim() : null;
+    }
+
+    // Main validation function
+    function validateSelection(changedSelect, otherSelect) {
+        const changedValue = changedSelect.value;
+        const otherValue = otherSelect.value;
+
+        // If nothing selected, do nothing
+        if (changedValue === "") return;
+
+        // Check if same value selected
+        if (changedValue === otherValue) {
+            otherSelect.value = ""; // Reset the other select
+            return;
+        }
+
+        // Check if both dropdowns have prime (1-) options available
+        const bothHavePrime = hasPrimeOptions(fromAcc) && hasPrimeOptions(toAcc);
+
+        if (bothHavePrime) {
+            const changedIsPrime = isPrimeOption(changedSelect);
+            const otherIsPrime = isPrimeOption(otherSelect);
+
+            // If both are non-prime (both are 2-basic, etc.)
+            if (!changedIsPrime && !otherIsPrime && otherValue !== "") {
+                // At least one must be prime, so reset the other
+                otherSelect.value = "";
+                // alert("At least one account must be a Prime (1-) account when both are available.");
+                return;
+            }
+
+            // If changed to non-prime and other is also non-prime
+            if (!changedIsPrime && otherValue !== "") {
+                const changedPrefix = getOptionPrefix(changedSelect);
+                const otherPrefix = getOptionPrefix(otherSelect);
+
+                // If both have same prefix (e.g., both "2-basic")
+                if (changedPrefix && otherPrefix && changedPrefix === otherPrefix) {
+                    otherSelect.value = "";
+                    // alert("Cannot select accounts with the same prefix when a Prime (1-) account is required.");
+                    return;
+                }
+
+                // If other is also non-prime, reset it
+                if (!otherIsPrime) {
+                    otherSelect.value = "";
+                    // alert("At least one account must be a Prime (1-) account when both are available.");
+                }
+            }
+        }
+    }
+
+    fromAcc.addEventListener("change", () => validateSelection(fromAcc, toAcc));
+    toAcc.addEventListener("change", () => validateSelection(toAcc, fromAcc));
+
+
+    // Amount / ExchangeRate = FinalAmount
+    const amount = document.getElementById("Amount");
+    const rate = document.getElementById("ExchangeRate");
+    const final = document.getElementById("FinalAmount");
+
+    // Set default values on load
+    function setDefaults() {
+        if (amount.value.trim() === "") amount.value = 0;
+        if (final.value.trim() === "") final.value = 0;
+        if (rate.value.trim() === "") rate.value = 1;
+    }
+
+    setDefaults();
+
+    // Recalculate final amount
+    function calculate() {
+        let a = parseFloat(amount.value) || 0;
+        let r = parseFloat(rate.value) || 1;
+
+        final.value = (a * r).toFixed(2);
+    }
+
+    amount.addEventListener("input", calculate);
+    rate.addEventListener("input", calculate);
+  </script>

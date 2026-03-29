@@ -1,0 +1,122 @@
+@model IEnumerable<AdminAccounts.Models.Purchase>
+
+@{
+    var type = ViewBag.Type as string ?? "Watch";
+    int index = ViewBag.StartIndex != null ? (int)ViewBag.StartIndex : 0;
+}
+
+@foreach (var item in Model)
+{
+    <tr>
+        <td>@(++index)</td>
+        <td>
+            @(item.Date.ToString("dd/MM/yyyy"))
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.SrNo)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Party.PartyName)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.PaymentType)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.DueDays)
+        </td>
+        <td>
+            @(item.DueDate?.ToString("dd/MM/yyyy") ?? "")
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Account.AccountName)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Notes)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.PriceType.PriceType)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.PaymentStatus)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.ExchangeRate)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.TotalAmount)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.PayableAmount)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.AdjustmentAmount)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.FinalAmount)
+        </td>
+        <td>
+            <div class="d-flex align-content-center justify-content-start gap-1">
+                @{
+                    var TypeKeyMapEdit = new Dictionary<string, string>
+                    {
+                        ["Watch"] = "1c2d3e4f-5a6b-7c8d-9e0f-987061527009",
+                        ["Item"] = "1c2d3e4f-5a6b-7c8d-9e0f-43251607c554"
+                    };
+
+                    string menuKeyEdit;
+                    var TypeEdit = ViewBag.Type?.ToString();
+                }
+
+                @if (TypeKeyMapEdit.TryGetValue(TypeEdit, out menuKeyEdit))
+                {
+                    if (HttpContextAccessor.HttpContext.HasAccess(menuKeyEdit))
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.Id" asp-route-type="@type" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #47BAC1;">
+                            <i data-feather="edit-2"></i>
+                        </a>
+                    }
+                }
+                @{
+                    var TypeKeyMapDetails = new Dictionary<string, string>
+                    {
+                        ["Watch"] = "3c4d5e6f-7a8b-9c0d-1e2f-109283749221",
+                        ["Item"] = "3c4d5e6f-7a8b-9c0d-1e2f-65473829e776"
+                    };
+
+                    string menuKeyDetails;
+                    var TypeDetails = ViewBag.Type?.ToString();
+                }
+
+                @if (TypeKeyMapDetails.TryGetValue(TypeDetails, out menuKeyDetails))
+                {
+                    if (HttpContextAccessor.HttpContext.HasAccess(menuKeyDetails))
+                    {
+                        <a asp-action="Details" asp-route-id="@item.Id" asp-route-type="@type" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #47BAC1;">
+                            <i data-feather="eye"></i>
+                        </a>
+                    }
+                }
+                @{
+                    var TypeKeyMapDelete = new Dictionary<string, string>
+                    {
+                        ["Watch"] = "7c8d9e0f-1a2b-3c4d-5e6f-098172638110",
+                        ["Item"] = "7c8d9e0f-1a2b-3c4d-5e6f-54362718d665"
+                    };
+
+                    string menuKeyDelete;
+                    var TypeDelete = ViewBag.Type?.ToString();
+                }
+
+                @if (TypeKeyMapDelete.TryGetValue(TypeDelete, out menuKeyDelete))
+                {
+                    if (HttpContextAccessor.HttpContext.HasAccess(menuKeyDelete))
+                    {
+                        <a asp-action="Delete" asp-route-id="@item.Id" asp-route-type="@type" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #ff5757;">
+                            <i data-feather="trash-2"></i>
+                        </a>
+                    }
+                }
+            </div>
+        </td>
+    </tr>
+}

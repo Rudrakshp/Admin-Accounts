@@ -1,0 +1,104 @@
+﻿@model IEnumerable<AdminAccounts.Models.ProductConditionType>
+
+@{
+    ViewData["Title"] = "ProductConditionType";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+            @if (HttpContextAccessor.HttpContext.HasAccess("1f789ab2-6c78-9d03-1d45-32140596dc43"))
+            {
+                <a asp-action="Create" class="btn btn-primary">Create New</a>
+            }
+            </div>
+            <h4 class="page-title">Product Condition Type List</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-container">
+            <table class="table_custom_design1 table-sticky-header">
+                <thead>
+                    <tr>
+                        <th>Srno.</th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Name)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Description)
+                        </th>
+                        @* <th>
+                            @Html.DisplayNameFor(model => model.CreatedDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.CreatedBy)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ModifiedDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ModifiedBy)
+                        </th> *@
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int Index = 0;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@(++Index)</td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Name)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Description)
+                            </td>
+                            @* <td>
+                                @(item.CreatedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.CreatedBy)
+                            </td>
+                            <td>
+                                @(item.ModifiedDate?.ToString("dd/MM/yyyy hh:mm tt") ?? "")
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.ModifiedBy)
+                            </td> *@
+                            <td>
+                                <div class="d-flex align-content-center justify-content-start gap-1">
+                                @if (HttpContextAccessor.HttpContext.HasAccess("9a2b3c4d-7e89-0f14-2e56-43251607ed54"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #47BAC1;">
+                                        <i data-feather="edit-2"></i>
+                                    </a>
+                                }
+                                @if (HttpContextAccessor.HttpContext.HasAccess("1a2b3c4d-5e6f-7a8b-9c0d-654738290f76"))
+                                {
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #47BAC1;">
+                                        <i data-feather="eye"></i>
+                                    </a>
+                                }
+                                @if (HttpContextAccessor.HttpContext.HasAccess("5e6f7a8b-8c90-1a25-3f67-54362718fe65"))
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="action-icon" style="text-decoration: none; display: inline-block; display: flex; align-items: center; justify-content: center; color: #ff5757;">
+                                        <i data-feather="trash-2"></i>
+                                    </a>
+                                }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

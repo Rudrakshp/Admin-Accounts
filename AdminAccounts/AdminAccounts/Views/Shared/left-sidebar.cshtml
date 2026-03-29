@@ -1,0 +1,344 @@
+<!-- ========== Left Sidebar Start ========== -->
+<div class="leftside-menu">
+
+
+
+    <!-- Sidebar Hover Menu Toggle Button -->
+    <div class="button-sm-hover" data-bs-toggle="tooltip" data-bs-placement="right" title="Show Full Sidebar">
+        <i class="ri-checkbox-blank-circle-line align-middle"></i>
+    </div>
+
+    <!-- Full Sidebar Menu Close Button -->
+    <div class="button-close-fullsidebar">
+        <i class="ri-close-fill align-middle"></i>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="h-100" id="leftside-menu-container" data-simplebar>
+        <!-- Leftbar User -->
+        <div class="leftbar-user">
+            <a href="pages-profile.html">
+                <img src="~/assets/images/users/avatar-1.jpg" alt="user-image" height="42" class="rounded-circle shadow-sm">
+                <span class="leftbar-user-name mt-2">Dominic Keller</span>
+            </a>
+        </div>
+
+        <!--- Sidemenu -->
+        <ul class="side-nav">
+
+            @* <li class="side-nav-title">Home</li> *@
+
+
+            <li class="side-nav-item">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="side-nav-link">
+                    <i class="uil-home-alt"></i>
+                    <span> Home </span>
+                </a>
+            </li>
+
+            <li class="side-nav-title">Master</li>
+            @if (HttpContextAccessor.HttpContext.HasAccess("d44e782d-1149-43a9-a78d-69e1c1df7c41"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Department" asp-action="Index" class="side-nav-link">
+                        <i class="uil-building"></i>
+                        <span> Department </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("4644b864-de13-4238-b22f-abff031736be"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Company" asp-action="Index" class="side-nav-link">
+                        <i class="uil-briefcase"></i>
+                        <span> Company </span>
+                    </a>
+                </li>
+            }
+
+            @if (HttpContextAccessor.HttpContext.HasAccess("d44e782d-1149-43a9-a78d-69e1c1df7c40"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Item" asp-action="Index" class="side-nav-link">
+                        <i class="uil-cube"></i>
+                        <span> Item </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("e1c9023b-5f67-8b92-0c34-21039485cb32"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="ProductConditionType" asp-action="Index" class="side-nav-link">
+                        <i class="uil-file-exclamation"></i>
+                        <span> Product Condition Types </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-765849301a87"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="PriceType" asp-action="Index" class="side-nav-link">
+                        <i class="uil-wallet"></i>
+                        <span> Price Type </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-210394856f32"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Party" asp-action="Index" class="side-nav-link">
+                        <i class="uil-user"></i>
+                        <span> Party </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-76584930b487"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Account" asp-action="Index" class="side-nav-link">
+                        <i class="uil-user-circle"></i>
+                        <span> Account </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-210394850932"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="User" asp-action="Index" class="side-nav-link">
+                        <i class="uil-users-alt"></i>
+                        <span> User </span>
+                    </a>
+                </li>
+            }
+            <li class="side-nav-title">transaction</li>
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-765849305e87"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Purchase" asp-action="Index" asp-route-type="Watch" class="side-nav-link">
+                        <i class="uil-bag-alt"></i>
+                        <span> Watch Purchase </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-21039485a332"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Purchase" asp-action="Index" asp-route-type="Item" class="side-nav-link">
+                        <i class="uil-shopping-basket"></i>
+                        <span> Item Purchase </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-76584930f887"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Sale" asp-action="Index" asp-route-type="Watch" class="side-nav-link">
+                        <i class="uil-pricetag-alt"></i>
+                        <span> Watch Sale </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-210394854d32"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Sale" asp-action="Index" asp-route-type="Item" class="side-nav-link">
+                        <i class="uil-receipt"></i>
+                        <span> Item Sale </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-76584930a287"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Payment" asp-action="Index" asp-route-PaymentType="In" class="side-nav-link">
+                        <i class="uil-dollar-alt"></i>
+                        <span> Payment In </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-21039485f732"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Payment" asp-action="Index" asp-route-PaymentType="Out" class="side-nav-link">
+                        <i class="uil-money-withdraw"></i>
+                        <span> Payment Out </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-765849304c87"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Income" asp-action="Index" class="side-nav-link">
+                        <i class="uil-coins"></i>
+                        <span> Income </span>
+                    </a>
+                </li>
+            }   
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-210394859132"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Expense" asp-action="Index" class="side-nav-link">
+                        <i class="uil-bill"></i>
+                        <span> Expense </span>
+                    </a>
+                </li>
+            }
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-76584930e687"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="AccountTransfer" asp-action="Index" class="side-nav-link">
+                        <i class="uil-comment-upload"></i>
+                        <span> Account Transfer </span>
+                    </a>
+                </li>
+            }
+
+            <li class="side-nav-title">Report</li>
+            @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-210394853b32"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Ledger" asp-action="AccountLedger" class="side-nav-link">
+                        <i class="uil-comments-alt"></i>
+                        <span> Account Ledger </span>
+                    </a>
+                </li>
+            } 
+            @if (HttpContextAccessor.HttpContext.HasAccess("5c6d7e8f-9a0b-1c2d-3e4f-321405964c43"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Ledger" asp-action="PartyLedger" class="side-nav-link">
+                        <i class="uil-book-open"></i>
+                        <span> Party Ledger </span>
+                    </a>
+                </li>
+            } 
+            @if (HttpContextAccessor.HttpContext.HasAccess("1c2d3e4f-5a6b-7c8d-9e0f-432516075d54"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Report" asp-action="ItemStock" class="side-nav-link">
+                        <i class="uil-box"></i>
+                        <span> Item Stock Report </span>
+                    </a>
+                </li>
+            } 
+            @if (HttpContextAccessor.HttpContext.HasAccess("7c8d9e0f-1a2b-3c4d-5e6f-543627186e65"))
+            {
+                <li class="side-nav-item">
+                    <a asp-area="" asp-controller="Report" asp-action="CompanyPurchase" class="side-nav-link">
+                        <i class="uil-chart-line"></i>
+                        <span> Company Purchase Record </span>
+                    </a>
+                </li>
+            }
+
+             @*     <li class="nav-item">
+                <a class="nav-link text-dark" asp-area="" asp-controller="Auth" asp-action="Login">Log out</a>
+            </li> *@
+
+            @*  <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#sidebarCrm" aria-expanded="false" aria-controls="sidebarCrm" class="side-nav-link">
+                    <i class="uil uil-tachometer-fast"></i>
+                    <span class="badge bg-danger text-white float-end">New</span>
+                    <span> CRM </span>
+                </a>
+                <div class="collapse" id="sidebarCrm">
+                    <ul class="side-nav-second-level">
+                        <li>
+                            <a href="crm-projects.html">Projects</a>
+                        </li>
+                        <li>
+                            <a href="crm-orders-list.html">Orders List</a>
+                        </li>
+                        <li>
+                            <a href="crm-clients.html">Clients</a>
+                        </li>
+                        <li>
+                            <a href="crm-management.html">Management</a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+ 
+            <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#sidebarEcommerce" aria-expanded="false" aria-controls="sidebarEcommerce" class="side-nav-link">
+                    <i class="uil-store"></i>
+                    <span> Ecommerce </span>
+                    <span class="menu-arrow"></span>
+                </a>
+                <div class="collapse" id="sidebarEcommerce">
+                    <ul class="side-nav-second-level">
+                        <li>
+                            <a href="apps-ecommerce-products.html">Products</a>
+                        </li>
+                        <li><a asp-area="" asp-controller="Company" asp-action="Index">Company</a></li>
+                        <li><a asp-area="" asp-controller="ProductConditionType" asp-action="Index">Product Condition Types</a></li>
+                        <li><a asp-area="" asp-controller="Party" asp-action="Index">Party</a></li>
+                        <li><a asp-area="" asp-controller="Account" asp-action="Index">Account</a></li>
+                        <li><a asp-area="" asp-controller="PriceType" asp-action="Index">Price Type</a></li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#sidebarMultiLevel" aria-expanded="false" aria-controls="sidebarMultiLevel" class="side-nav-link">
+                    <i class="uil-folder-plus"></i>
+                    <span> Multi Level </span>
+                    <span class="menu-arrow"></span>
+                </a>
+                <div class="collapse" id="sidebarMultiLevel">
+                    <ul class="side-nav-second-level">
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#sidebarSecondLevel" aria-expanded="false" aria-controls="sidebarSecondLevel">
+                                <span> Second Level </span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="sidebarSecondLevel">
+                                <ul class="side-nav-third-level">
+                                    <li>
+                                        <a href="javascript: void(0);">Item 1</a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript: void(0);">Item 2</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#sidebarThirdLevel" aria-expanded="false" aria-controls="sidebarThirdLevel">
+                                <span> Third Level </span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="sidebarThirdLevel">
+                                <ul class="side-nav-third-level">
+                                    <li>
+                                        <a href="javascript: void(0);">Item 1</a>
+                                    </li>
+                                    <li class="side-nav-item">
+                                        <a data-bs-toggle="collapse" href="#sidebarFourthLevel" aria-expanded="false" aria-controls="sidebarFourthLevel">
+                                            <span> Item 2 </span>
+                                            <span class="menu-arrow"></span>
+                                        </a>
+                                        <div class="collapse" id="sidebarFourthLevel">
+                                            <ul class="side-nav-forth-level">
+                                                <li>
+                                                    <a href="javascript: void(0);">Item 2.1</a>
+                                                </li>
+                                                <li>
+                                                    <a href="javascript: void(0);">Item 2.2</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </li> *@
+        </ul>
+        <!--- End Sidemenu -->
+
+        <div class="clearfix"></div>
+    </div>
+</div>
+<!-- ========== Left Sidebar End ========== -->

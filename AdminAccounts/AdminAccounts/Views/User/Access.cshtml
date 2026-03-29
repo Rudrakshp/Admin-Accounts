@@ -1,0 +1,305 @@
+﻿@model List<AdminAccounts.Models.JsTreeNode>
+@{
+    var userId = ViewBag.UserId;
+}
+
+<style>
+    .tree-view {
+        /* padding: 10px; */
+    }
+
+    .tree-node {
+        margin-left: 35px;
+    }
+
+    summary {
+        cursor: pointer;
+        user-select: none;
+        padding: 2px 0;
+        display: flex;
+        align-items: center;
+        /* display: inline-block; */
+    }
+
+    input[type="checkbox"] {
+        margin-right: 5px;
+    }
+
+    .arrow {
+        display: flex;
+        align-items: center;
+    }
+
+        .arrow::before {
+            font-family: "remixicon" !important;
+            content: "\ea4e";
+            font-size: 20px;
+            display: inline-block;
+            transition: transform 0.2s ease-in-out;
+        }
+
+    details[open] > summary > .arrow::before {
+        transform: rotate(180deg);
+    }
+
+
+    .no-arrow::before {
+        font-family: "remixicon" !important;
+        content: "\ea4e";
+        font-size: 20px;
+        display: inline-block;
+        opacity: 0;
+    }
+</style>
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                @if (HttpContextAccessor.HttpContext.HasAccess("9c0d1e2f-3a4b-5c6d-7e8f-210394850932"))
+                {
+                    <a asp-area="AccessControl" asp-controller="User" asp-action="Index" class="btn btn-primary">
+                        Back to List
+                    </a>
+                }
+            </div>
+            <h4 class="page-title">Manage Access</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <form id="accessForm" method="post" asp-action="Access" class="">
+            <input type="hidden" name="userId" value="@userId" />
+            <input type="hidden" name="selectedMenus" id="selectedMenus" />
+            <div class="BOX">
+                <div class="mb-3">
+                    <div class="d-flex align-items-center gap-1">
+                        <input type="checkbox" id="selectAll">
+                        <label for="selectAll" class="">Select All</label>
+                    </div>
+                </div>
+
+                <div id="menuTree"></div>
+                <div class="inline-block">
+                    <div id="tree-view" class="tree-view"></div>
+                </div>
+                <div class="mt-3">
+                    <div class="flex items-center gap-2">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <a asp-action="Index" asp-controller="User" asp-area="Auth" class="btn btn-primary">Back</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById("accessForm").addEventListener("submit", function (e) {
+        // Get all checked checkboxes
+        const checkedNodes = document.querySelectorAll('#tree-view input[type="checkbox"]:checked');
+
+        // Collect their data-node-id values
+        const selectedIds = Array.from(checkedNodes).map(cb => cb.getAttribute("data-node-id"));
+
+        // Put them in hidden field, comma-separated
+        document.getElementById("selectedMenus").value = selectedIds.join(",");
+
+        // Optional: Debug log
+        console.log("Selected Menus:", selectedIds);
+    });
+</script>
+<script>
+    var treeData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model));
+
+    // console.log(treeData)
+    // const treeData = [
+    //     {
+    //         "id": "1",
+    //         "text": "1",
+    //         "state": { "selected": true },
+    //         "children": [
+    //             {
+    //                 "id": "4",
+    //                 "text": "1.2",
+    //                 "state": { "selected": false },
+    //                 "children": [
+    //                     { "id": "5", "text": "1.2.1", "state": { "selected": false }, "children": [] },
+    //                     { "id": "6", "text": "1.2.2", "state": { "selected": false }, "children": [] }
+    //                 ]
+    //             },
+    //             { "id": "3", "text": "1.1", "state": { "selected": false }, "children": [] },
+    //             { "id": "7", "text": "1.3", "state": { "selected": false }, "children": [] }
+    //         ]
+    //     },
+    //     { "id": "2", "text": "2", "state": { "selected": false }, "children": [] }
+    // ];
+
+
+    let status = 1; // 0 = collapsed, 1 = open
+
+    function createTreeNode(node, parent = null) {
+        const details = document.createElement('details');
+        details.classList.add('tree-node');
+        details.open = (status === 1);
+
+        const summary = document.createElement('summary');
+
+        // Arrow or spacer
+        const arrow = document.createElement('span');
+        arrow.classList.add(node.children && node.children.length > 0 ? 'arrow' : 'no-arrow');
+
+        // Checkbox
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = node.state.selected === true;
+        checkbox.id = `node-${node.id}`;
+        checkbox.dataset.nodeId = node.id;
+
+        // Label
+        const label = document.createElement('label');
+        label.setAttribute('for', `node-${node.id}`);
+        label.textContent = node.text;
+
+        // Build
+        summary.appendChild(arrow);
+        summary.appendChild(checkbox);
+        summary.appendChild(label);
+        details.appendChild(summary);
+
+        // Render children
+        if (node.children && node.children.length > 0) {
+            node.children.forEach(child => {
+                const childNode = createTreeNode(child, checkbox);
+                details.appendChild(childNode);
+            });
+        }
+
+        // Checkbox change logic
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+                // If parent checked → check all children
+                checkAllChildren(details, true);
+                // If child checked → ensure ALL parents are checked (propagate up)
+                checkAllParents(checkbox);
+            } else {
+                // If parent unchecked → uncheck all children
+                checkAllChildren(details, false);
+                // If child unchecked → check if parent should be unchecked
+                if (parent) updateParentState(parent);
+            }
+            // Update select all checkbox state
+            updateSelectAllCheckbox();
+        });
+
+        return details;
+    }
+
+    // Recursively check/uncheck all children
+    function checkAllChildren(detailsEl, checked) {
+        const inputs = detailsEl.querySelectorAll(':scope details > summary > input[type="checkbox"]');
+        inputs.forEach(input => {
+            input.checked = checked;
+            // Recurse further down
+            const childDetails = input.closest("summary").parentElement;
+            checkAllChildren(childDetails, checked);
+        });
+    }
+
+    // Check all parents up the tree
+    function checkAllParents(checkbox) {
+        let currentCheckbox = checkbox;
+
+        while (currentCheckbox) {
+            // Find the parent details element
+            const currentDetails = currentCheckbox.closest("details");
+            const parentDetails = currentDetails.parentElement.closest("details");
+
+            if (parentDetails) {
+                // Find the parent checkbox
+                const parentCheckbox = parentDetails.querySelector(':scope > summary > input[type="checkbox"]');
+                if (parentCheckbox && !parentCheckbox.checked) {
+                    parentCheckbox.checked = true;
+                }
+                currentCheckbox = parentCheckbox;
+            } else {
+                break;
+            }
+        }
+    }
+
+    // Update parent state when a child changes
+    function updateParentState(parentCheckbox) {
+        const parentDetails = parentCheckbox.closest("details");
+        const childCheckboxes = parentDetails.querySelectorAll(':scope > details > summary > input[type="checkbox"]');
+
+        // If any child is checked → parent should be checked
+        const anyChecked = Array.from(childCheckboxes).some(cb => cb.checked);
+        parentCheckbox.checked = anyChecked;
+
+        // If parent state changed, propagate up further
+        if (!anyChecked) {
+            const grandParentDetails = parentDetails.parentElement.closest("details");
+            if (grandParentDetails) {
+                const grandParentCheckbox = grandParentDetails.querySelector(':scope > summary > input[type="checkbox"]');
+                if (grandParentCheckbox) {
+                    updateParentState(grandParentCheckbox);
+                }
+            }
+        }
+    }
+
+    function renderTree(treeData) {
+        const treeContainer = document.getElementById('tree-view');
+        if (!treeContainer) return;
+        treeContainer.innerHTML = '';
+        treeData.forEach(node => {
+            treeContainer.appendChild(createTreeNode(node));
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        renderTree(treeData);
+        
+        // Initialize select all checkbox state after tree is rendered
+        updateSelectAllCheckbox();
+        
+        // Add select all functionality
+        const selectAllCheckbox = document.getElementById('selectAll');
+        selectAllCheckbox.addEventListener('change', function() {
+            const isChecked = this.checked;
+            const allCheckboxes = document.querySelectorAll('#tree-view input[type="checkbox"]');
+            allCheckboxes.forEach(checkbox => {
+                checkbox.checked = isChecked;
+            });
+        });
+        
+        // Update select all checkbox when individual checkboxes change
+        document.getElementById('tree-view').addEventListener('change', function(e) {
+            if (e.target.type === 'checkbox') {
+                updateSelectAllCheckbox();
+            }
+        });
+    });
+    
+    function updateSelectAllCheckbox() {
+        const allCheckboxes = document.querySelectorAll('#tree-view input[type="checkbox"]');
+        const checkedCheckboxes = document.querySelectorAll('#tree-view input[type="checkbox"]:checked');
+        const selectAllCheckbox = document.getElementById('selectAll');
+        
+        if (allCheckboxes.length === 0) {
+            selectAllCheckbox.checked = false;
+            selectAllCheckbox.indeterminate = false;
+        } else if (checkedCheckboxes.length === 0) {
+            selectAllCheckbox.checked = false;
+            selectAllCheckbox.indeterminate = false;
+        } else if (checkedCheckboxes.length === allCheckboxes.length) {
+            selectAllCheckbox.checked = true;
+            selectAllCheckbox.indeterminate = false;
+        } else {
+            selectAllCheckbox.checked = false;
+            selectAllCheckbox.indeterminate = true;
+        }
+    }
+</script>

@@ -1,0 +1,554 @@
+using AdminAccounts.Attribute;
+using AdminAccounts.Data;
+using AdminAccounts.Helpers;
+using AdminAccounts.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace AdminAccounts.Controllers
+{
+    [SessionAuthorize]
+    public class SaleController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public SaleController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        // GET: Sale
+        public async Task<IActionResult> Index()
+        {
+            var applicationDbContext = _context.Sales
+                .Where(c => c.IsActive)
+                .Include(s => s.Account)
+                .Include(s => s.Party)
+                .Include(s => s.PriceType)
+                .OrderByDescending(s => s.CreatedDate);
+
+            return View(await applicationDbContext.ToListAsync());
+        }
+
+        // GET: Sale/Details/5
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var sale = await _context.Sales
+                .Include(s => s.Account)
+                .Include(s => s.Party)
+                .Include(s => s.PriceType)
+                .Include(s => s.Items)
+                    .ThenInclude(si => si.PurchaseItem)
+                        .ThenInclude(pi => pi.Company)
+                .Include(s => s.Items)
+                    .ThenInclude(si => si.PurchaseItem)
+                        .ThenInclude(pi => pi.ProductConditionType)
+                .FirstOrDefaultAsync(m => m.Id == id);
+            if (sale == null)
+            {
+                return NotFound();
+            }
+
+            return View(sale);
+        }
+
+        // GET: Sale/Create
+        public IActionResult Create()
+        {
+            LoadDropdowns();
+            var lastSrNo = _context.Sales.OrderByDescending(s => s.Id).Select(s => s.SrNo).FirstOrDefault();
+            ViewBag.NextSrNo = GenerateNextSrNo(lastSrNo);
+            return View(new Sale());
+        }
+
+        // POST: Sale/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("Date,SrNo,PartyId,PaymentType,DueDate,AccountId,PriceTypeId,Notes,ExchangeRate,TotalAmount,PayableAmount,AdjustmentAmount,FinalAmount,Id")] Sale sale, List<SaleItem> items)
+        {
+            if (items == null || items.Count == 0)
+            {
+                sale.Items = items;
+                ModelState.AddModelError("Items", "At least one item is required.");
+            }
+
+            if (ModelState.IsValid)
+            {
+                var validItems = (items ?? new List<SaleItem>())
+                    .Where(i => i.PurchaseItemId > 0)
+                    .ToList();
+                if (validItems.Count == 0)
+                {
+                    sale.Items = items;
+                    LoadDropdowns();
+                    ModelState.AddModelError("Items", "At least one item is required.");
+                    return View(sale);
+                }
+
+                sale.Items = validItems;
+
+                foreach (var item in sale.Items)
+                {
+                    item.PaymentStatus = "Unpaid";
+                }
+                sale.PaymentStatus = "Unpaid";
+                _context.Add(sale);
+
+                // ✅ UPDATE PARTY BALANCE: Only if payment type is Due
+                if (sale.PaymentType == "Due")
+                {
+                    var party = await _context.Parties.FindAsync(sale.PartyId);
+                    if (party != null)
+                    {
+                        // Sale Due decreases what party owes us, so SUBTRACT from balance
+                        party.CurrentBalance = (party.CurrentBalance ?? 0) - sale.FinalAmount;
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+
+                // ✅ UPDATE ACCOUNT BALANCE: For COD payment type
+                if (sale.PaymentType == "COD" && sale.AccountId.HasValue)
+                {
+                    var account = await _context.Accounts.FindAsync(sale.AccountId.Value);
+                    if (account != null)
+                    {
+                        // For sale COD, we're receiving money, so ADD PayableAmount
+                        account.CurrentBalance = (account.CurrentBalance ?? 0) + sale.PayableAmount;
+
+                        // Create payment entry for COD
+                        var payment = new Payment
+                        {
+                            Date = sale.Date,
+                            PartyId = sale.PartyId,
+                            AccountId = sale.AccountId ?? 0,
+                            Amount = sale.PayableAmount,
+                            ExchangeRate = sale.ExchangeRate,
+                            FinalAmount = sale.FinalAmount,
+                            Type = "In",
+                            Notes = $"COD Payment for Sale {sale.SrNo}",
+                            IsActive = true
+                        };
+                        _context.Payments.Add(payment);
+                        await _context.SaveChangesAsync();
+                        sale.PaymentId = payment.Id;
+
+                        // Update payment status for all sale items to 'Paid' for COD
+                        foreach (var item in sale.Items)
+                        {
+                            item.PaymentStatus = "Paid";
+                        }
+                        sale.PaymentStatus = "Paid";
+                    }
+                }
+
+                // Mark sold items
+                var purchaseItemIds = validItems.Select(i => i.PurchaseItemId).ToList();
+                var purchaseItems = await _context.PurchaseItems.Where(pi => purchaseItemIds.Contains(pi.Id)).ToListAsync();
+                foreach (var pi in purchaseItems) pi.IsSold = true;
+
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+            sale.Items = items;
+            LoadDropdowns();
+            return View(sale);
+        }
+
+        // GET: Sale/Edit/5
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var sale = await _context.Sales
+                .Include(s => s.Items)
+                    .ThenInclude(si => si.PurchaseItem)
+                        .ThenInclude(pi => pi.Company)
+                .Include(s => s.Items)
+                    .ThenInclude(si => si.PurchaseItem)
+                        .ThenInclude(pi => pi.ProductConditionType)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (sale == null)
+            {
+                return NotFound();
+            }
+            LoadDropdowns();
+            return View(sale);
+        }
+
+        // POST: Sale/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("Date,SrNo,PartyId,PaymentType,DueDate,AccountId,PriceTypeId,Notes,ExchangeRate,TotalAmount,PayableAmount,AdjustmentAmount,FinalAmount,Id")] Sale sale, List<SaleItem> items)
+        {
+            if (id != sale.Id)
+            {
+                return NotFound();
+            }
+
+            if (items == null || items.Count == 0)
+            {
+                sale.Items = items;
+                ModelState.AddModelError("Items", "At least one item is required.");
+            }
+
+            if (ModelState.IsValid)
+            {
+                var existingSale = await _context.Sales.Include(s => s.Items).FirstOrDefaultAsync(s => s.Id == id);
+
+                if (existingSale == null) return NotFound();
+
+                // ✅ STORE OLD VALUES BEFORE UPDATE
+                var oldPartyId = existingSale.PartyId;
+                var oldFinalAmount = existingSale.FinalAmount;
+                var oldPayableAmount = existingSale.PayableAmount;
+                var oldPaymentType = existingSale.PaymentType;
+                var oldAccountId = existingSale.AccountId;
+
+                // Update main sale fields
+                existingSale.Date = sale.Date;
+                existingSale.SrNo = sale.SrNo;
+                existingSale.PartyId = sale.PartyId;
+                existingSale.PaymentType = sale.PaymentType;
+                existingSale.DueDate = sale.DueDate;
+                existingSale.AccountId = sale.AccountId;
+                existingSale.PriceTypeId = sale.PriceTypeId;
+                existingSale.Notes = sale.Notes;
+                existingSale.ExchangeRate = sale.ExchangeRate;
+                existingSale.PayableAmount = sale.PayableAmount;
+                existingSale.AdjustmentAmount = sale.AdjustmentAmount;
+                existingSale.FinalAmount = sale.FinalAmount;
+                existingSale.TotalAmount = sale.TotalAmount;
+
+                // Sanitize incoming items
+                var validItems = (items ?? new List<SaleItem>())
+                    .Where(i => i.PurchaseItemId > 0)
+                    .ToList();
+
+                if (validItems.Count == 0)
+                {
+                    sale.Items = items;
+                    LoadDropdowns();
+                    ModelState.AddModelError("Items", "At least one item is required.");
+                    return View(sale);
+                }
+
+                // Separate items into three categories
+                var existingItemIds = existingSale.Items.Select(i => i.Id).ToList();
+                var incomingItemIds = validItems.Where(i => i.Id > 0).Select(i => i.Id).ToList();
+
+                // 1. DELETE: Remove items that exist in DB but not in incoming list
+                var itemsToDelete = existingSale.Items
+                    .Where(ei => !incomingItemIds.Contains(ei.Id))
+                    .ToList();
+
+                // Revert sold flags for deleted items
+                if (itemsToDelete.Count > 0)
+                {
+                    var deletedPurchaseItemIds = itemsToDelete.Select(i => i.PurchaseItemId).ToList();
+                    var deletedPurchaseItems = await _context.PurchaseItems
+                        .Where(pi => deletedPurchaseItemIds.Contains(pi.Id))
+                        .ToListAsync();
+
+                    foreach (var pi in deletedPurchaseItems)
+                    {
+                        pi.IsSold = false;
+                    }
+
+                    _context.SaleItems.RemoveRange(itemsToDelete);
+                }
+
+                // 2. UPDATE: Update existing items that are in both lists
+                var itemsToUpdate = validItems.Where(i => i.Id > 0 && existingItemIds.Contains(i.Id)).ToList();
+
+                foreach (var incomingItem in itemsToUpdate)
+                {
+                    var existingItem = existingSale.Items.FirstOrDefault(ei => ei.Id == incomingItem.Id);
+
+                    if (existingItem != null)
+                    {
+                        // Check if PurchaseItemId changed
+                        if (existingItem.PurchaseItemId != incomingItem.PurchaseItemId)
+                        {
+                            // Revert old purchase item's sold flag
+                            var oldPurchaseItem = await _context.PurchaseItems
+                                .FirstOrDefaultAsync(pi => pi.Id == existingItem.PurchaseItemId);
+                            if (oldPurchaseItem != null)
+                            {
+                                oldPurchaseItem.IsSold = false;
+                            }
+
+                            // Set new purchase item's sold flag
+                            var newPurchaseItem = await _context.PurchaseItems
+                                .FirstOrDefaultAsync(pi => pi.Id == incomingItem.PurchaseItemId);
+                            if (newPurchaseItem != null)
+                            {
+                                newPurchaseItem.IsSold = true;
+                            }
+                        }
+
+                        // Update item properties
+                        existingItem.PurchaseItemId = incomingItem.PurchaseItemId;
+                        existingItem.Price = incomingItem.Price;
+
+                        _context.Entry(existingItem).State = EntityState.Modified;
+                    }
+                }
+
+                // 3. ADD: Add new items (items with Id = 0)
+                var newItems = validItems.Where(i => i.Id == 0).ToList();
+
+                if (newItems.Count > 0)
+                {
+                    // Set sold flags for new purchase items
+                    var newPurchaseItemIds = newItems.Select(i => i.PurchaseItemId).ToList();
+                    var newPurchaseItems = await _context.PurchaseItems
+                        .Where(pi => newPurchaseItemIds.Contains(pi.Id))
+                        .ToListAsync();
+
+                    foreach (var pi in newPurchaseItems)
+                    {
+                        pi.IsSold = true;
+                    }
+
+                    foreach (var newItem in newItems)
+                    {
+                        newItem.SaleId = id;
+                        _context.SaleItems.Add(newItem);
+                    }
+                }
+
+                if (sale.PaymentType == "COD")
+                {
+                    foreach (var item in existingSale.Items)
+                    {
+                        item.PaymentStatus = "Paid";
+                    }
+                    existingSale.PaymentStatus = "Paid";
+                }
+                else
+                {
+                    foreach (var item in existingSale.Items)
+                    {
+                        item.PaymentStatus = "Unpaid";
+                    }
+                    existingSale.PaymentStatus = "Unpaid";
+                }
+
+                // ✅ REVERT OLD BALANCES
+                // Revert old party balance (if was Due)
+                if (oldPaymentType == "Due")
+                {
+                    var oldParty = await _context.Parties.FindAsync(oldPartyId);
+                    if (oldParty != null)
+                    {
+                        oldParty.CurrentBalance = (oldParty.CurrentBalance ?? 0) + oldFinalAmount;
+                    }
+                }
+
+                // Revert old account balance (if was COD)
+                if (oldPaymentType == "COD" && oldAccountId.HasValue)
+                {
+                    var oldAccount = await _context.Accounts.FindAsync(oldAccountId.Value);
+                    if (oldAccount != null)
+                    {
+                        oldAccount.CurrentBalance = (oldAccount.CurrentBalance ?? 0) - oldPayableAmount;
+                    }
+
+                    // Remove old payment entry
+                    var oldPayment = await _context.Payments
+                        .FirstOrDefaultAsync(p => p.Id == existingSale.PaymentId);
+                    if (oldPayment != null)
+                    {
+                        _context.Payments.Remove(oldPayment);
+                    }
+                }
+
+                // ✅ APPLY NEW BALANCES
+                // Apply new party balance (if is Due)
+                if (sale.PaymentType == "Due")
+                {
+                    var newParty = await _context.Parties.FindAsync(sale.PartyId);
+                    if (newParty != null)
+                    {
+                        newParty.CurrentBalance = (newParty.CurrentBalance ?? 0) - sale.FinalAmount;
+                    }
+                }
+
+                // Apply new account balance (if is COD)
+                if (sale.PaymentType == "COD" && sale.AccountId.HasValue)
+                {
+                    var newAccount = await _context.Accounts.FindAsync(sale.AccountId.Value);
+                    if (newAccount != null)
+                    {
+                        newAccount.CurrentBalance = (newAccount.CurrentBalance ?? 0) + sale.PayableAmount;
+
+                        // Create new payment entry for COD
+                        var payment = new Payment
+                        {
+                            Date = sale.Date,
+                            PartyId = sale.PartyId,
+                            AccountId = sale.AccountId ?? 0,
+                            Amount = sale.PayableAmount,
+                            ExchangeRate = sale.ExchangeRate,
+                            FinalAmount = sale.FinalAmount,
+                            Type = "In",
+                            Notes = $"COD Payment for Sale {sale.SrNo}",
+                            IsActive = true
+                        };
+                        _context.Payments.Add(payment);
+                        await _context.SaveChangesAsync();
+                        sale.PaymentId = payment.Id;
+                    }
+                }
+
+                // Save all changes in one transaction
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Keep posted items for redisplay
+            sale.Items = items;
+            LoadDropdowns();
+            return View(sale);
+        }
+
+        // GET: Sale/Delete/5
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var sale = await _context.Sales
+                .Include(s => s.Account)
+                .Include(s => s.Party)
+                .Include(s => s.PriceType)
+                .Include(s => s.Items)
+                    .ThenInclude(si => si.PurchaseItem)
+                        .ThenInclude(pi => pi.Company)
+                .Include(s => s.Items)
+                    .ThenInclude(si => si.PurchaseItem)
+                        .ThenInclude(pi => pi.ProductConditionType)
+                .FirstOrDefaultAsync(m => m.Id == id);
+            if (sale == null)
+            {
+                return NotFound();
+            }
+
+            return View(sale);
+        }
+
+        // POST: Sale/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var sale = await _context.Sales.Include(s => s.Items).FirstOrDefaultAsync(s => s.Id == id);
+            if (sale != null)
+            {
+                // ✅ REVERT PARTY BALANCE: Only if payment type was Due
+                if (sale.PaymentType == "Due")
+                {
+                    var party = await _context.Parties.FindAsync(sale.PartyId);
+                    if (party != null)
+                    {
+                        party.CurrentBalance = (party.CurrentBalance ?? 0) + sale.FinalAmount;
+                    }
+                }
+
+                // ✅ REVERT ACCOUNT BALANCE: For COD payment type
+                if (sale.PaymentType == "COD" && sale.AccountId.HasValue)
+                {
+                    var account = await _context.Accounts.FindAsync(sale.AccountId.Value);
+                    if (account != null)
+                    {
+                        // Subtract the PayableAmount from account when deleting sale
+                        account.CurrentBalance = (account.CurrentBalance ?? 0) - sale.PayableAmount;
+
+                        // Remove payment entry
+                        var payment = await _context.Payments
+                            .FirstOrDefaultAsync(p => p.Id == sale.PaymentId);
+                        if (payment != null)
+                        {
+                            _context.Payments.Remove(payment);
+                        }
+                    }
+                }
+
+                sale.IsActive = false;
+                // Revert sold flags
+                //var ids = sale.Items?.Select(si => si.PurchaseItemId).ToList() ?? new List<int>();
+                var ids = sale.Items?.Select(si => si.PurchaseItemId).Where(id => id.HasValue).Select(id => id.Value).ToList() ?? new List<int>();
+                if (ids.Count > 0)
+                {
+                    var pis = await _context.PurchaseItems.Where(pi => ids.Contains(pi.Id)).ToListAsync();
+                    foreach (var pi in pis) pi.IsSold = false;
+                }
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private bool SaleExists(int id)
+        {
+            return _context.Sales.Any(e => e.Id == id);
+        }
+
+        private void LoadDropdowns()
+        {
+            var accounts = _context.Accounts
+             .Include(a => a.PriceType)
+             .Where(a => a.IsActive)
+             .Select(a => new
+             {
+                 a.Id,
+                 DisplayText = a.AccountName + " - " + a.PriceType.PriceType
+             })
+             .ToList();
+            ViewData["AccountId"] = new SelectList(accounts, "Id", "DisplayText");
+            ViewData["PartyId"] = new SelectList(_context.Parties.Where(c => c.IsActive), "Id", "PartyName");
+            ViewData["PriceTypeId"] = new SelectList(_context.PriceType.Where(c => c.IsActive), "Id", "PriceType");
+            var available = _context.PurchaseItems
+                .Include(pi => pi.Company)
+                .Include(pi => pi.ProductConditionType)
+                .Where(pi => pi.IsActive && !pi.IsSold)
+                .Select(pi => new
+                {
+                    pi.Id,
+                    Text = ($"{pi.ReferenceNo} - {pi.ModelNo} - {pi.SerialNo} - {pi.Company.CompanyName} - {pi.ProductConditionType.Name}")
+                })
+                .ToList();
+            ViewBag.AvailablePurchaseItems = new SelectList(available, "Id", "Text");
+        }
+
+        private string GenerateNextSrNo(string lastSrNo)
+        {
+            if (string.IsNullOrEmpty(lastSrNo)) return "SAL-0001";
+            var parts = lastSrNo.Split('-');
+            if (parts.Length == 2 && int.TryParse(parts[1], out int number))
+            {
+                return $"SAL-{(number + 1).ToString("D4")}";
+            }
+            return "SAL-0001";
+        }
+    }
+}

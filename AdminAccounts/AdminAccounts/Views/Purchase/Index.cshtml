@@ -1,0 +1,167 @@
+﻿@model IEnumerable<AdminAccounts.Models.Purchase>
+
+@{
+    ViewData["Title"] = "Purchase";
+    var type = ViewBag.Type as string ?? "Watch";
+    var isWatch = type == "Watch";
+    var isItem = type == "Item";
+}
+
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <div class="page-title-right">
+                @{
+                    var TypeKeyMapCreate = new Dictionary<string, string>
+                    {
+                        ["Watch"] = "5c6d7e8f-9a0b-1c2d-3e4f-876950416f98",
+                        ["Item"] = "5c6d7e8f-9a0b-1c2d-3e4f-32140596b443"
+                    };
+
+                    string menuKeyCreate;
+                    var TypeCreate = ViewBag.Type?.ToString();
+                }
+
+                @if (TypeKeyMapCreate.TryGetValue(TypeCreate, out menuKeyCreate))
+                {
+                    if (HttpContextAccessor.HttpContext.HasAccess(menuKeyCreate))
+                    {
+                        <a asp-action="Create" asp-route-type="@type" class="btn btn-primary">Create New</a>
+                    }
+                }
+            </div>
+            <h4 class="page-title">@type Purchase List</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-container">
+            <table class="table_custom_design1 table-sticky-header">
+                <thead>
+                    <tr>
+                        <th>Srno.</th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Date)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.SrNo)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Party)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.PaymentType)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.DueDays)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.DueDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Account)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.Notes)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.PriceType.PriceType)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.PaymentStatus)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ExchangeRate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.TotalAmount)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.PayableAmount)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.AdjustmentAmount)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.FinalAmount)
+                        </th>
+                        @* <th>
+                            @Html.DisplayNameFor(model => model.CreatedDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.CreatedBy)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ModifiedDate)
+                        </th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ModifiedBy)
+                        </th> *@
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="purchaseTableBody">
+                    <partial name="_PurchaseTableRows" model="Model" />
+                </tbody>
+            </table>
+        </div>
+        <div id="loading" class="text-center my-3" style="display:none;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var pageIndex = 1;
+            var pageSize = 15;
+            var type = '@ViewBag.Type';
+            var isLoading = false;
+            var hasMoreData = true;
+
+            $(window).scroll(function () {
+                if ($(window).scrollTop() + $(window).height() > $(document).height() - 100) {
+                    if (!isLoading && hasMoreData) {
+                        loadMoreData();
+                    }
+                }
+            });
+
+            function loadMoreData() {
+                isLoading = true;
+                $('#loading').show();
+
+                $.ajax({
+                    url: '@Url.Action("GetMorePurchases", "Purchase")',
+                    type: 'GET',
+                    data: { type: type, pageIndex: pageIndex, pageSize: pageSize },
+                    success: function (data) {
+                        if (data.trim() === "") {
+                            hasMoreData = false;
+                        } else {
+                            $('#purchaseTableBody').append(data);
+                            pageIndex++;
+                            // Re-initialize feather icons for new content
+                            if (feather) {
+                                feather.replace();
+                            }
+                        }
+                        isLoading = false;
+                        $('#loading').hide();
+                    },
+                    error: function () {
+                        isLoading = false;
+                        $('#loading').hide();
+                    }
+                });
+            }
+        });
+    </script>
+}

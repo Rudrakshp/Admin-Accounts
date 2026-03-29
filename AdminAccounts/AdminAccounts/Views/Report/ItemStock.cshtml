@@ -1,0 +1,138 @@
+@model IEnumerable<AdminAccounts.Models.ItemMaster>
+
+@{
+    ViewData["Title"] = "Item Stock Report";
+}
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box">
+            <h4 class="page-title">Item Stock Report</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="card">
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-12">
+                <h5 class="text-muted">Stock Summary</h5>
+                <p class="text-muted mb-0">Total Items: <strong>@Model.Count()</strong></p>
+                <p class="text-muted mb-0">Out of Stock Items: <strong>@Model.Count(i => i.CurrentStock == 0)</strong></p>
+            </div>
+        </div>
+
+        <div class="mb-3 d-flex justify-content-end gap-2">
+            <a href="@Url.Action("ExportItemStockToExcel")" class="btn btn-success">
+                <i class="mdi mdi-file-excel me-1"></i>Export to Excel
+            </a>
+            <a href="@Url.Action("ExportItemStockToPdf")" class="btn btn-danger">
+                <i class="mdi mdi-file-pdf me-1"></i>Export to PDF
+            </a>
+        </div>
+
+        <div class="table-container">
+            <table class="table_custom_design1 table-sticky-header">
+                <thead>
+                    <tr>
+                        <th>Sr No.</th>
+                        @if (Context.Session.GetString("Role") == "admin")
+                        {
+                            <th>Department</th>
+                        }
+                        <th>Item Name</th>
+                        <th>Description</th>
+                        <th>Current Stock</th>
+                        <th>Avg Purchase Price</th>
+                        <th>Stock Value</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int srNo = 1;
+                        decimal totalStockValue = 0;
+                        decimal totalPotentialRevenue = 0;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        var stockValue = item.CurrentStock * item.AveragePurchasePrice;
+                        var potentialRevenue = item.CurrentStock * item.SellingPrice;
+                        totalStockValue += stockValue;
+                        totalPotentialRevenue += potentialRevenue;
+
+                        var stockStatus = "";
+                        var statusClass = "";
+                        if (item.CurrentStock == 0)
+                        {
+                            stockStatus = "Out of Stock";
+                            statusClass = "badge bg-danger";
+                        }
+                        else if (item.CurrentStock <= item.MinimumStockLevel)
+                        {
+                            stockStatus = "Low Stock";
+                            statusClass = "badge bg-warning";
+                        }
+                        else
+                        {
+                            stockStatus = "In Stock";
+                            statusClass = "badge bg-success";
+                        }
+
+                        <tr>
+                            <td>@srNo</td>
+                            @if (Context.Session.GetString("Role") == "admin")
+                            {
+                                <td>@item.Department.DepartmentName</td>
+                            }
+                            <td>@item.ItemName</td>
+                            <td>@(item.Description ?? "-")</td>
+                            <td class="text-end">@item.CurrentStock.ToString("N3")</td>
+                            <td class="text-end">@item.AveragePurchasePrice.ToString("N9")</td>
+                            <td class="text-end">@stockValue.ToString("N2")</td>
+                            <td>
+                                <div class="px-2">
+                                    @if (HttpContextAccessor.HttpContext.HasAccess("3c4d5e6f-7a8b-9c0d-1e2f-654738297f76"))
+                                    {
+                                        <a asp-action="ItemStockDetails" asp-route-id="@item.Id" title="View Details">
+                                            <i data-feather="eye" height="22" width="22"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                        srNo++;
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        @if (Context.Session.GetString("Role") == "admin")
+                        {
+                            <th colspan="6" class="text-end">Total:</th>
+                        }
+                        else
+                        {
+                            <th colspan="5" class="text-end">Total:</th>
+                        }
+                        <th class="text-end">@totalStockValue.ToString("N2")</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        .page-title-right,
+        .btn,
+        .sidebar,
+        .navbar,
+        .footer {
+            display: none !important;
+        }
+    }
+</style>
